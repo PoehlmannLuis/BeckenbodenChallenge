@@ -1,0 +1,91 @@
+:root {
+  --bg: #f4f7fb;
+  --card: #ffffff;
+  --primary: #2f6fb2;
+  --accent: #e2574c;
+  --text: #22303f;
+  --muted: #5a6b7f;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+}
+
+header {
+  background: var(--primary);
+  color: #fff;
+  padding: 20px 16px;
+}
+header h1 { font-size: 1.3rem; }
+#date { text-transform: capitalize; opacity: 0.9; font-size: 0.95rem; }
+#summary { font-size: 0.85rem; opacity: 0.85; margin-top: 4px; }
+
+main { padding: 16px; }
+
+#plan-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+
+.exercise-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  cursor: pointer;
+}
+.exercise-card.done { opacity: 0.65; }
+.exercise-card .num {
+  background: var(--primary);
+  color: #fff;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 600; flex-shrink: 0;
+}
+.exercise-card .thumb { width: 56px; height: 56px; flex-shrink: 0; }
+.exercise-card .meta { display: flex; flex-direction: column; font-size: 0.85rem; color: var(--muted); }
+.exercise-card .meta strong { color: var(--text); font-size: 1rem; }
+.exercise-card .check { margin-left: auto; color: #2e9e5b; font-size: 1.3rem; font-weight: 700; }
+
+.hidden { display: none; }
+
+.detail-card {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  text-align: center;
+}
+#ex-figure img { width: 180px; height: 180px; }
+#ex-reps { color: var(--muted); font-size: 0.9rem; margin: 8px 0; }
+#ex-desc { margin: 12px 0; line-height: 1.5; }
+#ex-tips { font-size: 0.85rem; color: var(--muted); font-style: italic; }
+
+#timer {
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin: 16px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+button {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 24px;
+  padding: 12px 32px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+button.secondary { background: var(--muted); margin-top: 12px; }
+#done-msg { color: #2e9e5b; font-weight: 600; margin-top: 12px; }

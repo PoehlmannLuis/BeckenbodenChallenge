@@ -1,0 +1,67 @@
+const EXERCISES = [
+  {
+    id: "basis-kontraktion",
+    name: "Basis-Anspannung",
+    durationSec: 10,
+    reps: 12,
+    restSec: 10,
+    difficulty: 1,
+    description:
+      "Spüre deinen Beckenboden, als würdest du den Harnstrahl stoppen. Halte die Anspannung 10 Sekunden, dann 10 Sekunden locker lassen.",
+    tips: "Atme ruhig weiter – nicht die Luft anhalten. Gesäß und Bauch bleiben entspannt.",
+    svg: "assets/exercises/basis.svg",
+    animation: "pulse",
+  },
+  {
+    id: "fahrstuhl",
+    name: "Der Fahrstuhl",
+    durationSec: 15,
+    reps: 10,
+    restSec: 10,
+    difficulty: 2,
+    description:
+      "Stell dir vor, der Beckenboden ist ein Fahrstuhl. Fahre langsam in 3 Etagen hoch (anspannen), halte oben, dann fahre Etage für Etage wieder runter.",
+    tips: "Langsam und kontrolliert – Qualität vor Schnelligkeit.",
+    svg: "assets/exercises/fahrstuhl.svg",
+    animation: "elevator",
+  },
+  {
+    id: "quick-flicks",
+    name: "Schnelle Impulse",
+    durationSec: 2,
+    reps: 25,
+    restSec: 3,
+    difficulty: 1,
+    description:
+      "Schnell anspannen und sofort wieder loslassen – wie ein Blitz. 2 Sekunden an, 3 Sekunden aus.",
+    tips: "Nur kurze, kräftige Impulse. Dazwischen bewusst ganz locker lassen.",
+    svg: "assets/exercises/quick.svg",
+    animation: "flick",
+  },
+  {
+    id: "bruecke",
+    name: "Die Brücke",
+    durationSec: 12,
+    reps: 10,
+    restSec: 12,
+    difficulty: 3,
+    description:
+      "Rückenlage, Füße hüftbreit aufgestellt. Hebe das Becken an, spanne den Beckenboden an und halte 12 Sekunden. Langsam absenken.",
+    tips: "Schultern bleiben am Boden. Kraft kommt aus Beckenboden und Gesäß.",
+    svg: "assets/exercises/bruecke.svg",
+    animation: "bridge",
+  },
+  {
+    id: "vierfuessler",
+    name: "Vierfüßler-Atmung",
+    durationSec: 30,
+    reps: 10,
+    restSec: 10,
+    difficulty: 2,
+    description:
+      "Im Vierfüßlerstand: Beim Einatmen Beckenboden locker lassen, beim Ausatmen sanft anspannen. 30 Sekunden im eigenen Rhythmus.",
+    tips: "Knie hüftbreit, Hände unter den Schultern. Rücken bleibt gerade.",
+    svg: "assets/exercises/vierfuessler.svg",
+    animation: "breath",
+  },
+];

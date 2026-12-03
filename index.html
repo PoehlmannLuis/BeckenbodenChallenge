@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>Beckenboden Challenge</title>
+  <meta name="description" content="Dein tägliches 15–25 Minuten Beckenbodentraining."/>
+  <meta name="theme-color" content="#2f6fb2"/>
+  <link rel="manifest" href="manifest.webmanifest"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="icon" href="icons/icon-192.png"/>
+  <link rel="apple-touch-icon" href="icons/icon-192.png"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+  <meta name="apple-mobile-web-app-title" content="Beckenboden"/>
+</head>
+<body>
+  <header>
+    <h1>Beckenboden Challenge</h1>
+    <div id="date"></div>
+    <div id="summary"></div>
+  </header>
+  <main>
+    <section id="home-view">
+      <ul id="plan-list"></ul>
+    </section>
+    <section id="detail-view" class="hidden">
+      <div class="detail-card">
+        <h2 id="ex-name"></h2>
+        <div id="ex-figure"></div>
+        <p id="ex-reps"></p>
+        <p id="ex-desc"></p>
+        <p id="ex-tips"></p>
+        <div id="timer">0:00</div>
+        <button id="start-btn">Start</button>
+        <p id="done-msg" class="hidden">✓ Erledigt! Gut gemacht.</p>
+        <br/>
+        <button id="finish-btn" class="secondary">Zurück zum Tagesplan</button>
+      </div>
+    </section>
+  </main>
+  <script src="js/exercises.js"></script>
+  <script src="js/plan.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
