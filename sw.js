@@ -1,17 +1,20 @@
-const CACHE = "bbc-v1";
+const CACHE = "bbc-v2";
 const ASSETS = [
   "./",
   "./index.html",
   "./css/style.css",
   "./js/app.js",
-  "./js/exercises.js",
-  "./js/plan.js",
+  "./js/challenge.js",
   "./manifest.webmanifest",
-  "./assets/exercises/basis.svg",
-  "./assets/exercises/fahrstuhl.svg",
-  "./assets/exercises/quick.svg",
+  "./assets/exercises/liegen.svg",
+  "./assets/exercises/sitz.svg",
+  "./assets/exercises/vierfuss.svg",
+  "./assets/exercises/stehen.svg",
+  "./assets/exercises/hocke.svg",
+  "./assets/exercises/seitstuetz.svg",
+  "./assets/exercises/bauchlage.svg",
+  "./assets/exercises/tabletop.svg",
   "./assets/exercises/bruecke.svg",
-  "./assets/exercises/vierfuessler.svg",
 ];
 
 self.addEventListener("install", (e) => {
