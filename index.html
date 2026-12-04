@@ -24,7 +24,7 @@
   <main>
     <section id="home-view">
       <div id="phase-badge" class="phase-badge"></div>
-      <div id="today-card" class="exercise-card"></div>
+      <button id="today-card" class="exercise-card" type="button"></button>
       <details class="tips">
         <summary>Wichtige Qualitäts-Checks</summary>
         <ul>
@@ -40,17 +40,22 @@
     <section id="detail-view" class="hidden">
       <div class="detail-card">
         <div id="ex-phase" class="ex-phase"></div>
-        <h2 id="ex-name"></h2>
-        <div id="ex-figure"></div>
+        <h2 id="ex-name" tabindex="-1"></h2>
+        <p id="ex-benefit" class="benefit"></p>
+        <button id="listen-btn" type="button" class="secondary">Anleitung anhören</button>
+        <p id="voice-status" class="audio-status" role="status"></p>
+        <div id="ex-figures" class="exercise-figures"></div>
         <p class="label">Position</p>
         <p id="ex-pos"></p>
         <p class="label">Ausführung</p>
         <ol id="ex-steps" class="steps"></ol>
         <p id="ex-breath" class="breath"></p>
         <p id="ex-reps"></p>
-        <div id="timer">0:00</div>
+        <div id="timer" role="timer" aria-label="Verbleibende Trainingszeit">0:00</div>
+        <p id="part-status" class="part-status hidden" role="status"></p>
         <button id="start-btn">Training starten</button>
-        <p id="done-msg" class="hidden">✓ Tag erledigt! Gut gemacht.</p>
+        <button id="next-part-btn" type="button" class="secondary hidden"></button>
+        <p id="done-msg" class="hidden" role="status">✓ Tag erledigt! Gut gemacht.</p>
         <br/>
         <button id="finish-btn" class="secondary hidden">Tag abschließen</button>
         <button id="back-btn" class="secondary">Zurück</button>
@@ -66,6 +71,7 @@
     </section>
   </main>
   <script src="js/challenge.js"></script>
+  <script src="js/audio.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

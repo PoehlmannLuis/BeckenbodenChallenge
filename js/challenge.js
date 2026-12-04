@@ -27,7 +27,7 @@ const CHALLENGE = [
     steps: ["Beim Ausatmen Zehen leicht in den Boden greifen, Fersen leicht zueinander ziehen (ohne Bewegung)", "Gleichzeitig Beckenboden auf „ssss“ anheben"],
     breath: "Einatmen (Füße und Beckenboden lösen) – Ausatmen (Zehen aktivieren & anheben)", reps: "10 Wiederholungen", sound: "ssss" },
   { day: 6, phase: 1, title: "Katze-Kuh im Stehen", minutes: 8, icon: "stehen",
-    pos: "Stehend, Hände auf den Oberschenkeln abgestützt, Knie leicht gebäugt",
+    pos: "Stehend, Hände auf den Oberschenkeln abgestützt, Knie leicht gebeugt",
     steps: ["Einatmen: Brustkorb öffnen, Wirbelsäule leicht strecken (Kuh)", "Ausatmen auf „pffff“: Rücken runden, Schambein zum Bauchnabel ziehen, Beckenboden nach oben absaugen"],
     breath: "Einatmen (Öffnung/Entspannung) – Ausatmen (Rundung/Aktivierung)", reps: "8–10 Wiederholungen", sound: "pffff" },
   { day: 7, phase: 1, title: "Sensorisches Re-Reset & Entspannung", minutes: 6, icon: "liegen",
@@ -118,7 +118,7 @@ const CHALLENGE = [
     pos: "Stehend vor einem Gewicht (z. B. Babyschale oder Kiste)",
     steps: ["In die Knie gehen, einatmen", "Vor dem Anheben Beckenboden auf „pffff“ aktivieren, ausatmen und die Last nah am Körper hochheben"],
     breath: "Einatmen tief – Ausatmen vor und während des Hebens", reps: "10 Wiederholungen", sound: "pffff" },
-  { day: 29, phase: 4, title: "Dynamic Flow Challenge", minutes: 9, icon: "stehen",
+  { day: 29, phase: 4, title: "Dynamic Flow Challenge", minutes: 3, icon: "vierfuss",
     pos: "Fließender Komplex aus Katze-Kuh, Schulterbrücke und Kniebeuge",
     steps: ["1 Min. pro Übung ohne Unterbrechung", "Kontinuierliche Atem-Synchronisation bei allen Wechseln"],
     breath: "Synchronisierte 360°-Atmung", reps: "3 Min. gesamt", sound: "wechselnd" },
@@ -126,4 +126,148 @@ const CHALLENGE = [
     pos: "Rückenlage, Knie zum Brustkorb gezogen, Hände greifen die Fußaußenkanten (Happy Baby)",
     steps: ["Sanftes Schaukeln von Seite zu Seite", "Tief in den Beckenboden einatmen und vollständiges Loslassen genießen"],
     breath: "Langsame, tiefe Bauchatmung zur Erholung", reps: "6–8 Min.", sound: "–" },
+];
+
+const SIDES = ["Erste Seite", "Zweite Seite"];
+const REPETITION_BLOCKS = ["Erster Durchgang", "Zweiter Durchgang", "Dritter Durchgang"];
+
+// Figure captions describe the posture shown. Parts are advanced by the user
+// unless the plan supplies a fixed duration for each part.
+const SESSION_GUIDES = [
+  {
+    benefit: "Du lernst, die Atembewegung rund um den Brustkorb wahrzunehmen. Darauf bauen das bewusste Anspannen und Lösen an Tag 2 auf.",
+    figures: [["liegen", "Rückenlage: Knie gebeugt, beide Füße flach auf der Matte, Hände an den seitlichen Rippen."]],
+  },
+  {
+    benefit: "Du verbindest das Ausatmen mit sanftem Anheben und übst, danach ganz loszulassen. In den nächsten Einheiten nutzt du diesen Wechsel in anderen Positionen.",
+    figures: [["liegen", "Rückenlage mit aufgestellten Füßen. Die Bewegung bleibt im Beckenboden."]],
+  },
+  {
+    benefit: "Du vergleichst, wie sich verschiedene Ausatemlaute im Rumpf anfühlen. Später kombinierst du sie mit Bewegung und wechselnden Positionen.",
+    figures: [["sitz", "Aufrecht auf dem Stuhl sitzen, beide Füße am Boden."]],
+    parts: REPETITION_BLOCKS,
+  },
+  {
+    benefit: "Du stimmst die Bewegung des Beckens auf den Atem ab. Das bereitet auf die Schulterbrücke in Phase 2 vor.",
+    figures: [["liegen", "Ausgangslage mit aufgestellten Füßen."], ["becken-kippen", "Beim Ausatmen das Becken nach hinten kippen, der untere Rücken nähert sich der Matte."]],
+  },
+  {
+    benefit: "Du beobachtest, wie aktiver Fußkontakt und Beckenboden zusammenarbeiten. Das hilft dir, den Bodenkontakt in den späteren Übungen im Stand bewusst zu nutzen.",
+    figures: [["sitz", "Im Stuhlsitz den Kontakt beider Füße zum Boden spüren."]],
+  },
+  {
+    benefit: "Du überträgst die Atemkoordination aus dem Liegen und Sitzen in den Stand. Die Bewegung begegnet dir an Tag 10 im Vierfüßlerstand wieder.",
+    figures: [["kuh-stehen", "Einatmen: Hände auf den Oberschenkeln, Brustkorb öffnen."], ["katze-stehen", "Ausatmen: Mit leicht gebeugten Knien den Rücken runden."]],
+  },
+  {
+    benefit: "Du nimmst dir nach den ersten Aktivierungsübungen Zeit zum bewussten Lösen. In Phase 2 wechselst du dann zwischen Halten und Entspannen.",
+    figures: [["stufenlage", "Rückenlage mit auf einem Stuhl abgelegten Unterschenkeln."]],
+  },
+  {
+    benefit: "Du koordinierst Atem und Beckenboden mit dem Anheben des Beckens. Das ist die Grundform für das Halten an Tag 9 und das Fußgleiten an Tag 12.",
+    figures: [["liegen", "Start: Becken auf der Matte, Füße aufgestellt."], ["bruecke", "Becken angehoben, Schultern und Füße bleiben am Boden."]],
+  },
+  {
+    benefit: "Du übst, in der Brücke weiterzuatmen, während du die Position hältst. An Tag 12 kommt Bewegung aus einem Bein dazu.",
+    figures: [["liegen", "Start: Beide Füße aufstellen."], ["bruecke", "Brücke halten und dabei fließend weiteratmen."]],
+  },
+  {
+    benefit: "Du überträgst Katze-Kuh aus dem Stand in den Vierfüßlerstand. Diese Ausgangslage brauchst du für die diagonalen Bewegungen an Tag 13 und 16.",
+    figures: [["vierfuss-kuh", "Einatmen: Rücken sanft strecken."], ["vierfuss-katze", "Ausatmen: Den Rücken runden, Hände und Knie bleiben am Boden."]],
+  },
+  {
+    benefit: "Du lernst, die Bauchwand beim Ausatmen bewusst wahrzunehmen. In den folgenden Einheiten nimmst du diese Aufmerksamkeit in bewegte Übungen mit.",
+    figures: [["sitz", "Aufrechter Sitz mit beiden Füßen am Boden."]],
+  },
+  {
+    benefit: "Du hältst das Becken beim Gleiten einer Ferse möglichst ruhig. Damit ergänzt du die statische Brücke um eine einseitige Bewegung.",
+    figures: [["bruecke", "Start in der Brücke mit beiden Füßen aufgestellt."], ["bruecke-gleiten", "Eine Ferse vorschieben, das Becken bleibt angehoben."]],
+    parts: SIDES,
+  },
+  {
+    benefit: "Du übst, den Rumpf bei einer kleinen diagonalen Bewegung ruhig zu halten. Das bereitet die größere Streckbewegung im Bird-Dog an Tag 16 vor.",
+    figures: [["vierfuss", "Start: Hände unter den Schultern, Knie unter der Hüfte."], ["vierfuss-diagonal", "Eine Hand und das gegenüberliegende Knie bewegen sich aufeinander zu."]],
+    parts: SIDES,
+  },
+  {
+    benefit: "Du verknüpfst die Brücke aus Phase 2 mit der Lautausatmung aus Phase 1. So wiederholst du beides vor den schnelleren Impulsen der nächsten Phase.",
+    figures: [["bruecke", "Teil 1: Halten in der Schulterbrücke."], ["sitz", "Teil 2: Lautausatmung im aufrechten Sitz."]],
+    parts: ["Schulterbrücke", "Lautausatmung im Sitz"],
+  },
+  {
+    benefit: "Du ergänzt das längere Halten aus Phase 2 um einen kurzen Impuls mit vollständigem Lösen. An Tag 21 kombinierst du diesen Impuls mit Bewegung.",
+    figures: [["stehen", "Mögliche Ausgangsposition: aufrechter Stand."], ["sitz", "Alternative: aufrechter Sitz."]],
+    parts: ["Erster Satz", "Zweiter Satz", "Dritter Satz"],
+  },
+  {
+    benefit: "Du entwickelst den kleinen diagonalen Impuls aus Tag 13 zur Streckbewegung weiter. Dabei übst du, das Becken bei wechselnder Belastung ruhig zu halten.",
+    figures: [["vierfuss", "Start im Vierfüßlerstand."], ["bird-dog", "Einen Arm und das gegenüberliegende Bein ausstrecken."]],
+    parts: SIDES,
+  },
+  {
+    benefit: "Du übst Stabilität in Seitlage. Das ist die Grundlage für das zusätzliche Beinheben an Tag 25.",
+    figures: [["seitstuetz-tief", "Start in Seitlage auf dem Unterarm, Knie gebeugt."], ["seitstuetz", "Becken anheben, Unterarm und unteres Knie bleiben am Boden."]],
+    parts: SIDES,
+  },
+  {
+    benefit: "Du übst, den Rumpf stabil zu halten, während sich ein Bein bewegt. An Tag 20 kommt leichter Druck dazu, an Tag 27 eine Armbewegung.",
+    figures: [["tabletop", "Start: Beine in 90-Grad-Stellung, Arme zeigen zur Decke."], ["tabletop-ferse", "Eine Ferse tippt auf die Matte, das andere Bein bleibt oben."]],
+    parts: SIDES,
+  },
+  {
+    benefit: "Du überträgst die Rumpfkontrolle aus dem Vierfüßlerstand auf ein kurzes Halten mit abgehobenen Knien. So verändert sich die Belastung bei vertrauter Ausgangslage.",
+    figures: [["vierfuss", "Start auf Händen und Knien, Zehen aufstellen."], ["knie-heben", "Beide Knie schweben knapp über der Matte."]],
+  },
+  {
+    benefit: "Du erweiterst die Käfer-Übung aus Tag 18 um Druck und diagonale Streckung. Das bereitet die kombinierte Arm- und Beinstreckung an Tag 27 vor.",
+    figures: [["tabletop", "Ausgangslage in Rückenlage mit angewinkelten Beinen."], ["tabletop-ball", "Ball zwischen Ellbogen und diagonalem Knie, das freie Bein streckt sich."]],
+    parts: SIDES,
+  },
+  {
+    benefit: "Du verknüpfst die kurzen Impulse aus Tag 15 mit einem Ausfallschritt. So leitest du zu den Übungen im Stand in Phase 4 über.",
+    figures: [["stehen", "Teil 1: Kurze Impulse im Stand."], ["ausfallschritt", "Teil 2: Den Ausfallschritt mit dem Atem koordinieren."]],
+    parts: ["Schnelle Impulse", "Ausfallschritte"],
+  },
+  {
+    benefit: "Du setzt das Zusammenspiel aus Atem und Beckenboden in einer Kniebeuge ein. An Tag 26 wiederholst du diese Bewegung mit einem Tempowechsel.",
+    figures: [["stehen", "Start im hüftbreiten Stand."], ["hocke", "Gesäß kontrolliert absenken, Füße bleiben am Boden."]],
+  },
+  {
+    benefit: "Du baust auf den Ausfallschritt-Ansätzen aus Tag 21 auf und übst die Atemkoordination in versetztem Stand auf beiden Seiten.",
+    figures: [["ausfallschritt-start", "Start mit einem Fuß vorn und einem hinten."], ["ausfallschritt", "Hinteres Knie absenken und über den vorderen Fuß wieder hochdrücken."]],
+    parts: SIDES,
+  },
+  {
+    benefit: "Du überträgst das diagonale Muster aus dem Bird-Dog in die Bauchlage. Damit übst du eine vertraute Koordination in einer anderen Position.",
+    figures: [["bauchlage", "Start in Bauchlage mit Stirn auf den Händen."], ["schwimmer", "Einen Arm und das diagonal gegenüberliegende Bein leicht anheben."]],
+    parts: SIDES,
+  },
+  {
+    benefit: "Du erweiterst den Seitstütz aus Tag 17 um eine Beinbewegung. Dabei übst du, den Rumpf während des Anhebens ruhig zu halten.",
+    figures: [["seitstuetz", "Start im Seitstütz auf Unterarm und unterem Knie."], ["seitstuetz-bein", "Das obere Bein anheben, während das Becken oben bleibt."]],
+    parts: SIDES,
+  },
+  {
+    benefit: "Du baust auf der Kniebeuge aus Tag 22 auf und übst, den Atem bei langsamem Absenken und zügigem Aufrichten zu koordinieren.",
+    figures: [["hocke", "Langsam absenken."], ["stehen", "Zügig wieder aufrichten."]],
+  },
+  {
+    benefit: "Du führst die Vorübungen aus Tag 18 und 20 zusammen. Ein Arm und das diagonal gegenüberliegende Bein bewegen sich gleichzeitig.",
+    figures: [["tabletop", "Start mit gebeugten Knien und Armen zur Decke."], ["tabletop-strecken", "Einen Arm nach hinten und das gegenüberliegende Bein nach vorn strecken."]],
+    parts: SIDES,
+  },
+  {
+    benefit: "Du überträgst die Atemkoordination aus Kniebeuge und Aktivierungsübungen auf eine Alltagsbewegung: eine Last aufnehmen und körpernah halten.",
+    figures: [["heben", "Zum Gegenstand heruntergehen und ihn greifen."], ["tragen", "Mit der Last nah am Körper wieder aufrichten."]],
+  },
+  {
+    benefit: "Du verbindest drei bekannte Bewegungen in einer Abfolge und übst, den Atem beim Wechsel der Position weiterzuführen.",
+    figures: [["vierfuss-kuh", "Teil 1: Katze-Kuh im Vierfüßlerstand."], ["bruecke", "Teil 2: Schulterbrücke in Rückenlage."], ["hocke", "Teil 3: Kniebeuge im Stand."]],
+    parts: ["Katze-Kuh", "Schulterbrücke", "Kniebeuge"],
+    partSeconds: 60,
+  },
+  {
+    benefit: "Du beendest das Programm mit einer Einheit zum Loslassen und greifst das bewusste Entspannen aus Tag 7 wieder auf.",
+    figures: [["happy-baby", "Rückenlage mit angezogenen Knien, die Hände greifen die Fußaußenkanten."]],
+  },
 ];

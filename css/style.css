@@ -41,6 +41,8 @@ main { padding: 16px; }
 
 .exercise-card {
   display: flex;
+  width: 100%;
+  text-align: left;
   align-items: center;
   gap: 12px;
   background: var(--card);
@@ -64,8 +66,7 @@ main { padding: 16px; }
   box-shadow: 0 2px 8px rgba(0,0,0,0.06);
   text-align: center;
 }
-.ex-phase { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
-#ex-figure img { width: 170px; height: 170px; }
+.ex-phase { color: var(--muted); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
 .detail-card .label {
   text-align: left;
   font-size: 0.75rem;
@@ -113,8 +114,56 @@ button.small { font-size: 0.8rem; padding: 8px 18px; margin-top: 16px; }
 .tips ul { margin: 8px 0 0 18px; line-height: 1.5; }
 .tips .warn { margin-top: 8px; color: var(--accent); line-height: 1.4; }
 
-@keyframes bbPulse {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.35); opacity: 0.75; }
+
+.benefit {
+  margin: 12px 0 16px;
+  line-height: 1.5;
+  text-align: left;
 }
-#ex-figure img .bb { transform-origin: center; transform-box: fill-box; animation: bbPulse 2s ease-in-out infinite; }
+
+.exercise-figures {
+  margin-top: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.exercise-figures figure {
+  border-radius: 12px;
+  background: #edf3fa;
+  padding: 10px 12px;
+}
+
+.exercise-figures img {
+  display: block;
+  width: min(100%, 255px);
+  margin: 0 auto;
+}
+
+.exercise-figures figcaption {
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.audio-status:not(:empty) {
+  margin-top: 8px;
+  font-size: 0.9rem;
+}
+
+.part-status {
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+#next-part-btn:not(.hidden) {
+  display: block;
+  margin: 10px auto 0;
+}
+
+#next-part-btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+#listen-btn {
+  margin-top: 0;
+}
