@@ -7,6 +7,7 @@ let tick;
 let wakeLock;
 let wakePending = false;
 let homeFocus;
+let lastGong = "start";
 let sound = localStorage.getItem("bbc_sound");
 if (!soundModes.includes(sound)) sound = "voice";
 
@@ -87,6 +88,7 @@ function figure([icon, caption]) {
 }
 
 function openDay(entry, origin) {
+  $("gong-feedback").hidden = true;
   homeFocus = origin;
   const guide = SESSION_GUIDES[entry.day - 1];
   const breath = entry.day === 1 ? BREATH_PRACTICE : null;
@@ -115,7 +117,7 @@ function openDay(entry, origin) {
   $("prep-view").querySelector("details").open = false;
   narrator.src = `assets/audio/tag-${entry.day}.mp3`;
   stopNarration();
-  if (sound === "voice") prepareCues(partCueNames());
+  prepareSound();
   showView("prep", "ex-name");
 }
 
@@ -166,9 +168,11 @@ function renderPartPlan() {
   $("part-plan-note").textContent = timedParts
     ? "Die Abschnitte wechseln automatisch. Mit Ton hörst du bei jedem Wechsel einen Gong."
     : "Wechsle nach den angegebenen Wiederholungen. Mit Ton hörst du beim Wechsel einen Gong.";
-  $("part-plan-list").replaceChildren(...guide.parts.map((title, index) => {
+  $("part-plan-list").replaceChildren(...guide.parts.map((part, index) => {
     const row = document.createElement("li");
     const name = document.createElement("strong");
+    const sound = guide.partSounds?.[index];
+    const title = sound ? `${part} · „${sound}“` : part;
     name.textContent = timedParts ? `${title} · ${formatTime(guide.partSeconds)} Min.` : title;
     const instruction = document.createElement("span");
     instruction.textContent = partInstruction(index);
@@ -197,6 +201,9 @@ function renderStage() {
   $("pose-btn").hidden = !browsePoses;
   $("pose-btn").textContent = figureIndex === guide.figures.length - 1 ? "Erste Position zeigen" : "Nächste Position zeigen";
   $("stage-title").textContent = hasParts ? guide.parts[part] : entry.title;
+  const activeSound = guide.partSounds?.[part];
+  $("stage-sound").hidden = !activeSound;
+  $("stage-sound-value").textContent = activeSound || "";
   $("breath-orb").hidden = !breath;
   const nextPart = guide.parts?.[part + 1];
   const next = $("next-part-btn");
@@ -212,9 +219,23 @@ function setPart(part) {
   signal("change", session.guide.parts === SIDES ? "seite" : PART_CUES[session.entry.day]?.[part - 1]);
 }
 
+function prepareSound() {
+  $("gong-test").hidden = sound === "silent";
+  if (sound !== "silent") prepareGong();
+  if (sound === "voice") prepareCues(partCueNames());
+}
+
+function soundGong(type) {
+  lastGong = type;
+  $("gong-feedback").hidden = true;
+  playGong(type).catch((error) => {
+    if (error.name !== "AbortError" && session && sound !== "silent") $("gong-feedback").hidden = false;
+  });
+}
+
 function signal(type, spoken) {
   if (sound === "silent") return;
-  playGong(type);
+  soundGong(type);
   if (sound === "voice" && spoken) {
     const activeSession = session;
     const part = session.part;
@@ -294,6 +315,7 @@ async function keepScreenOn() {
 function stopClock() {
   clearInterval(tick);
   stopSpokenCue();
+  stopGong();
   if (wakeLock) {
     wakeLock.release().catch(() => {});
     wakeLock = null;
@@ -306,7 +328,7 @@ function runClock() {
   tick = setInterval(tickSession, 100);
   $("pause-btn").textContent = "Pause";
   $("next-part-btn").disabled = false;
-  if (sound !== "silent") unlockGong();
+  if (sound === "voice") unlockVoice();
   keepScreenOn();
 }
 
@@ -340,7 +362,6 @@ function finishSession() {
   const day = session.entry.day;
   session.status = "done";
   stopClock();
-  if (sound !== "silent") unlockGong();
   signal("end");
   const done = getDoneDays();
   done[day] = true;
@@ -357,6 +378,7 @@ function returnHome(focus) {
   stopClock();
   stopNarration();
   session = null;
+  $("gong-feedback").hidden = true;
   renderHome(focus);
 }
 
@@ -389,8 +411,15 @@ $("next-part-btn").onclick = () => {
 $("sound-settings").onchange = (event) => {
   sound = event.target.value;
   localStorage.setItem("bbc_sound", sound);
-  if (sound === "voice") prepareCues(partCueNames());
+  stopGong();
+  $("gong-feedback").hidden = true;
+  prepareSound();
 };
+$("gong-test").onclick = () => {
+  stopNarration();
+  soundGong("start");
+};
+$("gong-retry").onclick = () => soundGong(lastGong);
 document.querySelector(`input[name="sound"][value="${sound}"]`).checked = true;
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && session?.status === "running") {
