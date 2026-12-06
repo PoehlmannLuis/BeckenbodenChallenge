@@ -439,6 +439,7 @@ function runStage() {
 
 function advanceStage() {
   const previous = currentStage();
+  const previousWork = previous.rest ? session.stages[session.index - 1] : previous;
   const next = session.stages[session.index + 1];
   if (!next) {
     finishSession(true);
@@ -453,8 +454,7 @@ function advanceStage() {
   $("practice-status").textContent = stageDescription(next);
   const cue = next.rest ? "pause"
     : next.side === 2 ? "seite"
-    : previous.rest ? "start-bereit"
-    : previous.dose?.move === next.dose.move ? "naechster-satz"
+    : previousWork.dose.move === next.dose.move ? (previous.rest ? "start-bereit" : "naechster-satz")
     : `uebung-${next.dose.move}`;
   signal("change", cue);
 }
