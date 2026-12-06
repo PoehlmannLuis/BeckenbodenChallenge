@@ -90,8 +90,12 @@ function openDay(entry, origin) {
   homeFocus = origin;
   const guide = SESSION_GUIDES[entry.day - 1];
   const breath = entry.day === 1 ? BREATH_PRACTICE : null;
-  const duration = breath ? (breath.inhale + breath.exhale) * breath.repetitions : entry.minutes * 60;
-  session = { entry, guide, breath, duration, remainingMs: duration * 1000, part: 0, pose: 0, status: "ready" };
+  const timedParts = guide.partSeconds > 0;
+  const manualParts = !!guide.parts && !timedParts;
+  let duration = entry.minutes * 60;
+  if (breath) duration = (breath.inhale + breath.exhale) * breath.repetitions;
+  if (timedParts) duration = guide.parts.length * guide.partSeconds;
+  session = { entry, guide, breath, duration, timedParts, manualParts, elapsedMs: 0, part: 0, pose: 0, status: "ready" };
   const [pose, caption] = guide.figures[0];
   setPose($("setup-image"), pose);
   $("setup-caption").textContent = caption;
@@ -107,6 +111,7 @@ function openDay(entry, origin) {
     return item;
   }));
   $("ex-figures").replaceChildren(...guide.figures.slice(1).map(figure));
+  renderPartPlan();
   $("prep-view").querySelector("details").open = false;
   narrator.src = `assets/audio/tag-${entry.day}.mp3`;
   stopNarration();
@@ -116,7 +121,9 @@ function openDay(entry, origin) {
 
 function partCueNames() {
   if (session.breath) return ["einatmen", "ausatmen"];
-  return session.guide.parts === SIDES ? ["seite"] : PART_CUES[session.entry.day] || [];
+  if (session.guide.parts === SIDES) return ["seite"];
+  const { day } = session.entry;
+  return [START_CUES[day], ...(PART_CUES[day] || [])].filter(Boolean);
 }
 
 function stopNarration(message = "") {
@@ -146,6 +153,30 @@ function formatTime(seconds) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
+function partInstruction(index) {
+  const { entry, guide } = session;
+  if (guide.parts === SIDES) return `${entry.reps}. ${entry.breath}.`;
+  return guide.partInstructions?.[index] || "";
+}
+
+function renderPartPlan() {
+  const { guide, timedParts } = session;
+  $("part-plan").hidden = !guide.parts;
+  if (!guide.parts) return;
+  $("part-plan-note").textContent = timedParts
+    ? "Die Abschnitte wechseln automatisch. Mit Ton hörst du bei jedem Wechsel einen Gong."
+    : "Wechsle nach den angegebenen Wiederholungen. Mit Ton hörst du beim Wechsel einen Gong.";
+  $("part-plan-list").replaceChildren(...guide.parts.map((title, index) => {
+    const row = document.createElement("li");
+    const name = document.createElement("strong");
+    name.textContent = timedParts ? `${title} · ${formatTime(guide.partSeconds)} Min.` : title;
+    const instruction = document.createElement("span");
+    instruction.textContent = partInstruction(index);
+    row.append(name, instruction);
+    return row;
+  }));
+}
+
 function renderStage() {
   const { entry, guide, part, breath } = session;
   const hasParts = !!guide.parts;
@@ -157,6 +188,9 @@ function renderStage() {
   setPose($("stage-image"), activeIcon);
   $("stage-image").classList.toggle("mirrored", bySide && part === 1);
   $("stage-caption").textContent = breath ? "Füße aufgestellt lassen. Die Rippen weiten sich beim Einatmen." : activeCaption;
+  const instruction = hasParts ? partInstruction(part) : "";
+  $("stage-instruction").hidden = !instruction;
+  $("stage-instruction").textContent = instruction;
   $("stage-count").textContent = hasParts
     ? `Teil ${part + 1} von ${guide.parts.length}`
     : browsePoses ? `Bild ${figureIndex + 1} von ${guide.figures.length}` : "";
@@ -166,15 +200,16 @@ function renderStage() {
   $("breath-orb").hidden = !breath;
   const nextPart = guide.parts?.[part + 1];
   const next = $("next-part-btn");
-  next.hidden = !nextPart || !!guide.partSeconds;
+  next.hidden = !nextPart || !session.manualParts;
   next.textContent = bySide ? "Seite wechseln" : nextPart ? `Weiter: ${nextPart}` : "";
+  $("complete-btn").hidden = session.timedParts || (session.manualParts && !!nextPart);
 }
 
 function setPart(part) {
   session.part = part;
   renderStage();
-  $("practice-status").textContent = session.guide.parts[part];
-  signal("change", session.guide.parts === SIDES ? "seite" : partCueNames()[part - 1]);
+  $("practice-status").textContent = `${session.guide.parts[part]}. ${partInstruction(part)}`;
+  signal("change", session.guide.parts === SIDES ? "seite" : PART_CUES[session.entry.day]?.[part - 1]);
 }
 
 function signal(type, spoken) {
@@ -188,10 +223,16 @@ function signal(type, spoken) {
 }
 
 function renderClock() {
-  const { duration, remainingMs, breath } = session;
-  const elapsed = duration - remainingMs / 1000;
-  $("timer").textContent = formatTime(Math.ceil(remainingMs / 1000));
-  $("session-progress").value = elapsed / duration * 100;
+  const { duration, elapsedMs, breath, part, guide, timedParts, manualParts } = session;
+  const elapsed = elapsedMs / 1000;
+  const remaining = Math.max(0, duration - elapsed);
+  $("time-label").textContent = manualParts ? "Trainingszeit" : timedParts ? "In diesem Teil verbleibend" : "Verbleibend";
+  $("total-time").hidden = !timedParts;
+  if (timedParts) $("total-time").textContent = `Gesamt verbleibend: ${formatTime(Math.ceil(remaining))}`;
+  const partRemaining = (part + 1) * guide.partSeconds - elapsed;
+  const seconds = manualParts ? Math.floor(elapsed) : Math.ceil(timedParts ? Math.max(0, partRemaining) : remaining);
+  $("timer").textContent = formatTime(seconds);
+  $("session-progress").value = manualParts ? part / guide.parts.length * 100 : elapsed / duration * 100;
   if (!breath) return;
   const cycle = breath.inhale + breath.exhale;
   const intoCycle = elapsed % cycle;
@@ -217,14 +258,13 @@ function renderClock() {
 
 function tickSession() {
   if (session?.status !== "running") return;
-  session.remainingMs = Math.max(0, session.endAt - Date.now());
-  if (!session.remainingMs) {
+  session.elapsedMs = Math.max(0, Date.now() - session.startedAt);
+  if (!session.manualParts && session.elapsedMs >= session.duration * 1000) {
     finishSession();
     return;
   }
-  if (session.guide.partSeconds) {
-    const elapsed = session.duration - session.remainingMs / 1000;
-    const part = Math.floor(elapsed / session.guide.partSeconds);
+  if (session.timedParts) {
+    const part = Math.floor(session.elapsedMs / (session.guide.partSeconds * 1000));
     if (part !== session.part) setPart(part);
   }
   renderClock();
@@ -262,7 +302,7 @@ function stopClock() {
 
 function runClock() {
   session.status = "running";
-  session.endAt = Date.now() + session.remainingMs;
+  session.startedAt = Date.now() - session.elapsedMs;
   tick = setInterval(tickSession, 100);
   $("pause-btn").textContent = "Pause";
   $("next-part-btn").disabled = false;
@@ -277,7 +317,7 @@ function startSession() {
   renderStage();
   showView("practice", "practice-title");
   runClock();
-  signal("start");
+  signal("start", START_CUES[session.entry.day]);
   renderClock();
 }
 
@@ -342,9 +382,9 @@ $("complete-btn").onclick = finishSession;
 $("leave-btn").onclick = () => returnHome(homeFocus);
 $("finish-btn").onclick = () => returnHome("home-title");
 $("next-part-btn").onclick = () => {
-  if (session.status !== "running" || session.guide.partSeconds || !session.guide.parts?.[session.part + 1]) return;
+  if (session.status !== "running" || !session.manualParts || !session.guide.parts[session.part + 1]) return;
   setPart(session.part + 1);
-  if ($("next-part-btn").hidden) $("pause-btn").focus();
+  if ($("next-part-btn").hidden) $("complete-btn").focus();
 };
 $("sound-settings").onchange = (event) => {
   sound = event.target.value;

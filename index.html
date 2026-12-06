@@ -65,6 +65,11 @@
         <button id="start-btn" type="button" class="primary">Training starten <span aria-hidden="true">→</span></button>
       </div>
       <p id="voice-status" class="status" role="status"></p>
+      <section id="part-plan" class="part-plan" aria-labelledby="part-plan-title" hidden>
+        <h2 id="part-plan-title">Ablauf der Einheit</h2>
+        <p id="part-plan-note"></p>
+        <ol id="part-plan-list"></ol>
+      </section>
       <fieldset id="sound-settings" class="sound-settings">
         <legend>Signale im Training</legend>
         <label><input type="radio" name="sound" value="voice"> Stimme und Gong</label>
@@ -90,12 +95,13 @@
           <div id="breath-orb" class="breath-orb" hidden></div>
           <img id="stage-image" alt="">
         </div>
+        <p id="stage-instruction" hidden></p>
         <p id="stage-caption"></p>
         <button id="pose-btn" class="secondary pose-btn" type="button" hidden>Position wechseln</button>
       </div>
       <p id="practice-status" class="sr-only" role="status"></p>
       <div class="practice-time">
-        <div><span class="time-label">Verbleibend</span><strong id="timer" role="timer" aria-label="Verbleibende Trainingszeit"></strong></div>
+        <div><span id="time-label" class="time-label">Verbleibend</span><strong id="timer" role="timer" aria-labelledby="time-label"></strong><small id="total-time" class="time-label" hidden></small></div>
         <progress id="session-progress" max="100" value="0" aria-label="Fortschritt dieser Einheit"></progress>
       </div>
       <div class="action-row">
