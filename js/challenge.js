@@ -16,8 +16,8 @@ const CHALLENGE = [
     breath: "Einatmen (Lösen) – Ausatmen auf „pffff“ (Anheben)", reps: "8–10 Wiederholungen", sound: "pffff" },
   { day: 3, phase: 1, title: "Lautausatmung & Differenzierung", minutes: 7, icon: "sitz-laut",
     pos: "Aufrechter Sitz auf einem Stuhl, Füße flach auf dem Boden",
-    steps: ["Abwechselnd ausatmen auf „faucher“, „ssss“ und „schhh“", "Beobachten, wie sich die Rumpfspannung je nach Laut verändert", "Gesäßmuskeln bleiben entspannt auf der Sitzfläche"],
-    breath: "Einatmen (Lösen) – Ausatmen mit Laut (kontrollierte Aktivierung)", reps: "3 Durchgänge à 3 Laut-Sequenzen", sound: "faucher / ssss / schhh" },
+    steps: ["Erster Teil: Beim Ausatmen leise fauchen („fff“)", "Zweiter Teil: Beim Ausatmen leise zischen („ssss“)", "Dritter Teil: Beim Ausatmen ein weiches „schhh“ bilden", "Beobachte, wie sich die Rumpfspannung je nach Laut verändert. Das Gesäß bleibt entspannt auf der Sitzfläche"],
+    breath: "Ruhig einatmen und lösen. Locker ausatmen, ohne den Laut in die Länge zu ziehen", reps: "3 Atemzüge pro Teil. Die übrige Zeit ruhig weiteratmen", sound: "fff / ssss / schhh" },
   { day: 4, phase: 1, title: "Beckenkippen im Liegen", minutes: 8, icon: "liegen",
     pos: "Rückenlage, Beine angewinkelt",
     steps: ["Einatmen – leichtes natürliches Hohlkreuz", "Beim Ausatmen auf „schhh“ Beckenboden anheben und Becken nach hinten kippen, unterer Rücken berührt den Boden"],
@@ -60,12 +60,12 @@ const CHALLENGE = [
     breath: "Ausatmen bei Kraftimpuls – Einatmen beim Absetzen", reps: "8 Wiederholungen pro Seite", sound: "schhh" },
   { day: 14, phase: 2, title: "Wochen-Integration & Haltekraft-Check", minutes: 8, icon: "liegen",
     pos: "Wechsel von Rückenlage und Sitz",
-    steps: ["5 Sek. Haltekraft in der Schulterbrücke", "5 Durchgänge Lautausatmung im Sitz"],
+    steps: ["Atme beim Anheben in die Schulterbrücke auf „ssss“ aus und halte die Position 5 Sek. Atme dabei weiter", "Setz dich aufrecht auf einen Stuhl und atme 5-mal ruhig ein und auf „pffff“ aus"],
     breath: "Bewusste Atemkoordination bei allen Wechseln", reps: "Kombination", sound: "ssss / pffff" },
   { day: 15, phase: 3, title: "Die „Knack“-Technik (Schnellkraft)", minutes: 7, icon: "stehen",
     pos: "Im Stehen oder Sitz",
     steps: ["Kurze, zügige Anspannung des Beckenbodens (1 Sek. auf „pff“) und sofortiges vollständiges Loslassen", "Simuliert den Schutzreflex vor Husten/Niesen (The Knack)"],
-    breath: "Stoßweise Ausatmung beim Impuls, dann ruhige Einatmung", reps: "15 schnelle Wiederholungen in 3 Sätzen", sound: "pff" },
+    breath: "Stoßweise Ausatmung beim Impuls, dann ruhige Einatmung", reps: "3 Sätze mit je 5 kurzen Impulsen", sound: "pff" },
   { day: 16, phase: 3, title: "Bird-Dog Grundform", minutes: 9, icon: "vierfuss",
     pos: "Vierfüßlerstand, Rücken neutral",
     steps: ["Einatmen", "Beim Ausatmen auf „ssss“ Beckenboden anheben, rechten Arm und linkes Bein waagerecht ausstrecken – Becken bleibt waagerecht, kippt nicht ab", "Beim Einatmen kontrolliert zurückführen"],
@@ -88,7 +88,7 @@ const CHALLENGE = [
     breath: "Ausatmen bei Druck & Streckung – Einatmen beim Lösen", reps: "6 Wiederholungen pro Seite", sound: "schhh" },
   { day: 21, phase: 3, title: "Schnellkraft & Reaktions-Integration", minutes: 8, icon: "stehen",
     pos: "Stehend",
-    steps: ["10 schnelle Impulse („The Knack“)", "5 Ausfallschritt-Ansätze mit Atemkopplung"],
+    steps: ["10 kurze Impulse: auf „pff“ ausatmen, kurz anspannen und wieder lösen", "5 Ausfallschritt-Ansätze: beim Absenken einatmen und auf „ssss“ ausatmen, wenn du dich wieder aufrichtest"],
     breath: "Dynamischer Wechsel zwischen stoßweiser und fließender Ausatmung", reps: "Kombination", sound: "pff / ssss" },
   { day: 22, phase: 4, title: "Kniebeuge (Squat) mit Atem-Kopplung", minutes: 9, icon: "hocke",
     pos: "Hüftbreiter Stand, Fußspitzen leicht nach außen",
@@ -129,7 +129,6 @@ const CHALLENGE = [
 ];
 
 const SIDES = ["Erste Seite", "Zweite Seite"];
-const REPETITION_BLOCKS = ["Erster Durchgang", "Zweiter Durchgang", "Dritter Durchgang"];
 
 // Figure captions describe the posture shown. Parts are advanced by the user
 // unless the plan supplies a fixed duration for each part.
@@ -145,7 +144,13 @@ const SESSION_GUIDES = [
   {
     benefit: "Du vergleichst, wie sich verschiedene Ausatemlaute im Rumpf anfühlen. Später kombinierst du sie mit Bewegung und wechselnden Positionen.",
     figures: [["sitz-laut", "Aufrecht auf dem Stuhl sitzen, beide Füße flach auf dem Boden. Beim Ausatmen bleibt das Gesäß entspannt auf der Sitzfläche."]],
-    parts: REPETITION_BLOCKS,
+    parts: ["Fauchen · „fff“", "Zischen · „ssss“", "Weiches „schhh“"],
+    partInstructions: [
+      "Atme dreimal ruhig ein und auf einem leisen „fff“ aus. Atme danach ruhig weiter.",
+      "Atme dreimal ruhig ein und auf „ssss“ aus. Atme danach ruhig weiter.",
+      "Atme dreimal ruhig ein und auf einem weichen „schhh“ aus. Atme danach ruhig weiter.",
+    ],
+    partSeconds: 140,
   },
   {
     benefit: "Du stimmst die Bewegung des Beckens auf den Atem ab. Das bereitet auf die Schulterbrücke in Phase 2 vor.",
@@ -193,11 +198,13 @@ const SESSION_GUIDES = [
     benefit: "Du verknüpfst die Brücke aus Phase 2 mit der Lautausatmung aus Phase 1. So wiederholst du beides vor den schnelleren Impulsen der nächsten Phase.",
     figures: [["bruecke", "Teil 1: Halten in der Schulterbrücke."], ["sitz-laut", "Teil 2: Lautausatmung im aufrechten Sitz."]],
     parts: ["Schulterbrücke", "Lautausatmung im Sitz"],
+    partInstructions: CHALLENGE[13].steps,
   },
   {
     benefit: "Du ergänzt das längere Halten aus Phase 2 um einen kurzen Impuls mit vollständigem Lösen. An Tag 21 kombinierst du diesen Impuls mit Bewegung.",
     figures: [["stehen", "Mögliche Ausgangsposition: aufrechter Stand."], ["sitz", "Alternative: aufrechter Sitz."]],
     parts: ["Erster Satz", "Zweiter Satz", "Dritter Satz"],
+    partInstructions: Array(3).fill("5 kurze Impulse. Beim Ausatmen auf „pff“ kurz anspannen, dann vollständig lösen."),
   },
   {
     benefit: "Du entwickelst den kleinen diagonalen Impuls aus Tag 13 zur Streckbewegung weiter. Dabei übst du, das Becken bei wechselnder Belastung ruhig zu halten.",
@@ -227,6 +234,7 @@ const SESSION_GUIDES = [
     benefit: "Du verknüpfst die kurzen Impulse aus Tag 15 mit einem Ausfallschritt. So leitest du zu den Übungen im Stand in Phase 4 über.",
     figures: [["stehen", "Teil 1: Kurze Impulse im Stand."], ["ausfallschritt", "Teil 2: Den Ausfallschritt mit dem Atem koordinieren."]],
     parts: ["Schnelle Impulse", "Ausfallschritte"],
+    partInstructions: CHALLENGE[20].steps,
   },
   {
     benefit: "Du setzt das Zusammenspiel aus Atem und Beckenboden in einer Kniebeuge ein. An Tag 26 wiederholst du diese Bewegung mit einem Tempowechsel.",
@@ -264,6 +272,11 @@ const SESSION_GUIDES = [
     benefit: "Du verbindest drei bekannte Bewegungen in einer Abfolge und übst, den Atem beim Wechsel der Position weiterzuführen.",
     figures: [["vierfuss-kuh", "Teil 1: Katze-Kuh im Vierfüßlerstand."], ["bruecke", "Teil 2: Schulterbrücke in Rückenlage."], ["hocke", "Teil 3: Kniebeuge im Stand."]],
     parts: ["Katze-Kuh", "Schulterbrücke", "Kniebeuge"],
+    partInstructions: [
+      "Im Vierfüßlerstand beim Einatmen den Brustkorb öffnen, beim Ausatmen den Rücken sanft runden.",
+      "In Rückenlage die Füße aufstellen. Beim Ausatmen das Becken heben, beim Einatmen wieder senken.",
+      "Beim Absenken einatmen. Beim Aufrichten ausatmen und die Füße am Boden lassen.",
+    ],
     partSeconds: 60,
   },
   {
@@ -286,8 +299,10 @@ const MOVEMENT_LINKS = {
   29: "An Tag 30 schließt du das Programm mit einer Einheit zum Loslassen ab.",
 };
 
+const START_CUES = { 3: "laut-fff" };
+
 const PART_CUES = {
-  3: ["durchgang-2", "durchgang-3"],
+  3: ["laut-ssss", "laut-schhh"],
   14: ["sitz"],
   15: ["satz-2", "satz-3"],
   21: ["ausfallschritte"],
