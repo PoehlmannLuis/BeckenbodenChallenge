@@ -69,6 +69,14 @@
         <button id="start-btn" type="button" class="primary">Training starten <span aria-hidden="true">→</span></button>
       </div>
       <p id="voice-status" class="status" role="status"></p>
+      <section id="movement-demo" class="movement-demo" aria-labelledby="demo-heading" hidden>
+        <h2 id="demo-heading">Bewegung ansehen</h2>
+        <div id="demo-choices" class="demo-choices"></div>
+        <div id="demo-panel" hidden>
+          <video id="demo-video" controls muted loop playsinline preload="none"></video>
+          <button id="demo-close" class="quiet" type="button">Video schließen</button>
+        </div>
+      </section>
       <section id="part-plan" class="part-plan" aria-labelledby="part-plan-title" hidden>
         <h2 id="part-plan-title">Ablauf der Einheit</h2>
         <p id="part-plan-note"></p>
