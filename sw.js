@@ -1,4 +1,4 @@
-const CACHE = "bbc-v3";
+const CACHE = "bbc-dev";
 const ASSETS = [
   "./",
   "./index.html",
@@ -40,14 +40,14 @@ const ASSETS = [
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map((asset) => new Request(asset, { cache: "reload" })))));
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith("bbc-") && k !== CACHE).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
