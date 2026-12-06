@@ -1,73 +1,115 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>30-Tage Beckenboden Challenge</title>
-  <meta name="description" content="Dein 30-Tage-Trainingsplan für Beckenboden & Rumpf – jeden Tag 5–10 Minuten."/>
-  <meta name="theme-color" content="#2f6fb2"/>
-  <link rel="manifest" href="manifest.webmanifest"/>
-  <link rel="stylesheet" href="css/style.css"/>
-  <link rel="icon" href="icons/icon-192.png"/>
-  <link rel="apple-touch-icon" href="icons/icon-192.png"/>
-  <meta name="apple-mobile-web-app-capable" content="yes"/>
-  <meta name="mobile-web-app-capable" content="yes"/>
-  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
-  <meta name="apple-mobile-web-app-title" content="Beckenboden"/>
+  <meta name="description" content="30 geführte Einheiten für Beckenboden und Rumpf.">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body>
-  <header>
-    <h1>30-Tage Beckenboden Challenge</h1>
-    <div id="date"></div>
-    <div id="summary"></div>
+  <header class="site-header frame">
+    <button id="home-btn" type="button" class="brand">Beckenboden<span>30 Tage</span></button>
+    <a id="program-link" href="#programm">Zum Programm <span aria-hidden="true">↓</span></a>
   </header>
-  <main>
-    <section id="home-view">
-      <div id="phase-badge" class="phase-badge"></div>
-      <button id="today-card" class="exercise-card" type="button"></button>
-      <details class="tips">
-        <summary>Wichtige Qualitäts-Checks</summary>
-        <ul>
-          <li>Niemals die Luft anhalten oder den Bauch nach außen drücken (kein Doming).</li>
-          <li>Pobacken und Oberschenkel nicht mitanspannen – die Anspannung soll innen spürbar sein.</li>
-          <li>Entspannung mindestens so lange wie die Anspannung.</li>
-          <li>„Pipi-Stopp“ nur einmalig zur Kontrolle, nie als Training.</li>
-        </ul>
-        <p class="warn">Bei stechenden Schmerzen (Symphyse/ISG), Druckgefühl in der Vagina oder Tröpfchenverlust: Belastung reduzieren und Physio konsultieren.</p>
-      </details>
-      <button id="restart-btn" class="secondary small">Challenge neu starten</button>
+  <main class="frame">
+    <section id="home-view" aria-labelledby="home-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <p id="home-phase" class="eyebrow"></p>
+          <h1 id="home-title" tabindex="-1">Deine nächste Einheit</h1>
+          <p id="home-exercise"></p>
+          <button id="continue-btn" type="button" class="primary">Weitertrainieren <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="hero-art"><img id="home-image" alt=""></div>
+      </div>
+      <div class="progress-row">
+        <label id="summary" for="program-progress"></label>
+        <progress id="program-progress" max="30" value="0"></progress>
+      </div>
+      <section id="programm" class="program" aria-labelledby="program-title">
+        <h2 id="program-title" tabindex="-1">Dein 30-Tage-Programm</h2>
+        <div id="program-phases" class="program-phases"></div>
+      </section>
+      <div class="home-footer">
+        <details class="tips">
+          <summary>Wichtige Qualitäts-Checks</summary>
+          <ul>
+            <li>Niemals die Luft anhalten oder den Bauch nach außen drücken.</li>
+            <li>Pobacken und Oberschenkel nicht mitanspannen – die Anspannung soll innen spürbar sein.</li>
+            <li>Entspannung mindestens so lange wie die Anspannung.</li>
+            <li>„Pipi-Stopp“ nur einmalig zur Kontrolle, nie als Training.</li>
+          </ul>
+          <p>Bei stechenden Schmerzen (Symphyse/ISG), Druckgefühl in der Vagina oder Tröpfchenverlust: Belastung reduzieren und Physio konsultieren.</p>
+        </details>
+        <button id="restart-btn" class="quiet" type="button">Challenge neu starten</button>
+      </div>
     </section>
-    <section id="detail-view" class="hidden">
-      <div class="detail-card">
-        <div id="ex-phase" class="ex-phase"></div>
-        <h2 id="ex-name" tabindex="-1"></h2>
-        <p id="ex-benefit" class="benefit"></p>
+
+    <section id="prep-view" class="session" aria-labelledby="ex-name" hidden>
+      <button id="prep-back" class="quiet back-button" type="button">← Zum Programm</button>
+      <p id="ex-phase" class="eyebrow"></p>
+      <h1 id="ex-name" tabindex="-1"></h1>
+      <p id="ex-benefit" class="intro"></p>
+      <figure id="setup-figure" class="pose">
+        <img id="setup-image" alt="">
+        <figcaption id="setup-caption"></figcaption>
+      </figure>
+      <div class="action-row">
         <button id="listen-btn" type="button" class="secondary">Anleitung anhören</button>
-        <p id="voice-status" class="audio-status" role="status"></p>
-        <div id="ex-figures" class="exercise-figures"></div>
-        <p class="label">Position</p>
+        <button id="start-btn" type="button" class="primary">Training starten <span aria-hidden="true">→</span></button>
+      </div>
+      <p id="voice-status" class="status" role="status"></p>
+      <fieldset id="sound-settings" class="sound-settings">
+        <legend>Signale im Training</legend>
+        <label><input type="radio" name="sound" value="voice"> Stimme und Gong</label>
+        <label><input type="radio" name="sound" value="gong"> Nur Gong</label>
+        <label><input type="radio" name="sound" value="silent"> Lautlos</label>
+      </fieldset>
+      <details class="instructions">
+        <summary>Alle Schritte und Positionen</summary>
         <p id="ex-pos"></p>
-        <p class="label">Ausführung</p>
-        <ol id="ex-steps" class="steps"></ol>
-        <p id="ex-breath" class="breath"></p>
+        <ol id="ex-steps"></ol>
+        <p id="ex-breath"></p>
         <p id="ex-reps"></p>
-        <div id="timer" role="timer" aria-label="Verbleibende Trainingszeit">0:00</div>
-        <p id="part-status" class="part-status hidden" role="status"></p>
-        <button id="start-btn">Training starten</button>
-        <button id="next-part-btn" type="button" class="secondary hidden"></button>
-        <p id="done-msg" class="hidden" role="status">✓ Tag erledigt! Gut gemacht.</p>
-        <br/>
-        <button id="finish-btn" class="secondary hidden">Tag abschließen</button>
-        <button id="back-btn" class="secondary">Zurück</button>
-      </div>
+        <div id="ex-figures" class="exercise-figures"></div>
+      </details>
     </section>
-    <section id="done-view" class="hidden">
-      <div class="detail-card">
-        <h2>🎉 Challenge geschafft!</h2>
-        <p>Alle 30 Tage erledigt. Du kannst die Challenge jederzeit neu starten.</p>
-        <br/>
-        <button id="restart-btn-2" onclick="localStorage.removeItem('bbc_start');localStorage.removeItem('bbc_done');location.reload()">Neu starten</button>
+
+    <section id="practice-view" class="session practice" aria-labelledby="practice-title" hidden>
+      <p id="practice-title" tabindex="-1" class="eyebrow"></p>
+      <div class="stage">
+        <p id="stage-count" class="eyebrow"></p>
+        <h1 id="stage-title"></h1>
+        <div class="stage-art">
+          <div id="breath-orb" class="breath-orb" hidden></div>
+          <img id="stage-image" alt="">
+        </div>
+        <p id="stage-caption"></p>
       </div>
+      <p id="practice-status" class="sr-only" role="status"></p>
+      <div class="practice-time">
+        <div><span class="time-label">Verbleibend</span><strong id="timer" role="timer" aria-label="Verbleibende Trainingszeit"></strong></div>
+        <progress id="session-progress" max="100" value="0" aria-label="Fortschritt dieser Einheit"></progress>
+      </div>
+      <div class="action-row">
+        <button id="pause-btn" type="button" class="secondary">Pause</button>
+        <button id="next-part-btn" type="button" class="primary" hidden></button>
+        <button id="complete-btn" type="button" class="secondary">Einheit abschließen</button>
+      </div>
+      <button id="leave-btn" class="quiet" type="button">Training verlassen</button>
+    </section>
+
+    <section id="done-view" class="session finish" aria-labelledby="done-title" hidden>
+      <p id="done-day" class="eyebrow"></p>
+      <h1 id="done-title" tabindex="-1">Einheit geschafft</h1>
+      <p id="done-note" class="intro"></p>
+      <button id="finish-btn" class="primary" type="button">Zur Übersicht <span aria-hidden="true">→</span></button>
     </section>
   </main>
   <script src="js/challenge.js"></script>

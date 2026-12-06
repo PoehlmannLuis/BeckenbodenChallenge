@@ -30,3 +30,13 @@ Lokal lassen sich die Dateiverweise mit `python3 .github/scripts/check-pages.py`
 - `assets/exercises/*.svg` – Positions-Visualisierungen (liegen, sitz, vierfuss, stehen, hocke, seitstuetz, bauchlage, tabletop, bruecke)
 - `manifest.webmanifest` + `icons/` – installierbar als PWA
 - `sw.js` – Service Worker (Offline-Modus)
+
+## Gesprochene Anleitung
+
+Die deutschen MP3-Dateien in `assets/audio/` wurden mit dem neuronalen Piper-Modell
+[Thorsten High](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/high)
+auf Basis von [Thorsten-Voice (CC0)](https://github.com/thorstenMueller/Thorsten-Voice)
+erzeugt. Die App spielt diese Dateien direkt ab und lädt sie für den Offline-Modus.
+Nach Textänderungen gibt `node .github/scripts/narration-text.cjs` die aktualisierten
+Sprechtexte aus. Für neue Aufnahmen das Modell mit ruhigem Tempo
+(`length_scale=1.10`) rendern und die MP3-Dateien unter demselben Namen ersetzen.
