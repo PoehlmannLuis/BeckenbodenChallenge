@@ -14,7 +14,7 @@ const CHALLENGE = [
     pos: "Rückenlage, Knie angestellt",
     steps: ["Einatmen in Bauch und Flanken", "Beim Ausatmen auf „pffff“ Körperöffnungen schließen und sanft nach innen-oben ziehen (Aufzug fährt ins 1. OG)", "Spannung 3 Sek. halten, dann vollständig lösen – Entspannung genauso bewusst wie Anspannung"],
     breath: "Einatmen (Lösen) – Ausatmen auf „pffff“ (Anheben)", reps: "8–10 Wiederholungen", sound: "pffff" },
-  { day: 3, phase: 1, title: "Lautausatmung & Differenzierung", minutes: 7, icon: "sitz",
+  { day: 3, phase: 1, title: "Lautausatmung & Differenzierung", minutes: 7, icon: "sitz-laut",
     pos: "Aufrechter Sitz auf einem Stuhl, Füße flach auf dem Boden",
     steps: ["Abwechselnd ausatmen auf „faucher“, „ssss“ und „schhh“", "Beobachten, wie sich die Rumpfspannung je nach Laut verändert", "Gesäßmuskeln bleiben entspannt auf der Sitzfläche"],
     breath: "Einatmen (Lösen) – Ausatmen mit Laut (kontrollierte Aktivierung)", reps: "3 Durchgänge à 3 Laut-Sequenzen", sound: "faucher / ssss / schhh" },
@@ -144,7 +144,7 @@ const SESSION_GUIDES = [
   },
   {
     benefit: "Du vergleichst, wie sich verschiedene Ausatemlaute im Rumpf anfühlen. Später kombinierst du sie mit Bewegung und wechselnden Positionen.",
-    figures: [["sitz", "Aufrecht auf dem Stuhl sitzen, beide Füße am Boden."]],
+    figures: [["sitz-laut", "Aufrecht auf dem Stuhl sitzen, beide Füße flach auf dem Boden. Beim Ausatmen bleibt das Gesäß entspannt auf der Sitzfläche."]],
     parts: REPETITION_BLOCKS,
   },
   {
@@ -191,7 +191,7 @@ const SESSION_GUIDES = [
   },
   {
     benefit: "Du verknüpfst die Brücke aus Phase 2 mit der Lautausatmung aus Phase 1. So wiederholst du beides vor den schnelleren Impulsen der nächsten Phase.",
-    figures: [["bruecke", "Teil 1: Halten in der Schulterbrücke."], ["sitz", "Teil 2: Lautausatmung im aufrechten Sitz."]],
+    figures: [["bruecke", "Teil 1: Halten in der Schulterbrücke."], ["sitz-laut", "Teil 2: Lautausatmung im aufrechten Sitz."]],
     parts: ["Schulterbrücke", "Lautausatmung im Sitz"],
   },
   {

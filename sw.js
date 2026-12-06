@@ -69,6 +69,7 @@ const ASSETS = [
   "./assets/exercises/seitstuetz-tief.svg",
   "./assets/exercises/seitstuetz.svg",
   "./assets/exercises/sitz.svg",
+  "./assets/exercises/sitz-laut.svg",
   "./assets/exercises/stehen.svg",
   "./assets/exercises/stufenlage.svg",
   "./assets/exercises/tabletop-ball.svg",

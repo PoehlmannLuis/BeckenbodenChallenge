@@ -91,7 +91,7 @@ function openDay(entry, origin) {
   const guide = SESSION_GUIDES[entry.day - 1];
   const breath = entry.day === 1 ? BREATH_PRACTICE : null;
   const duration = breath ? (breath.inhale + breath.exhale) * breath.repetitions : entry.minutes * 60;
-  session = { entry, guide, breath, duration, remainingMs: duration * 1000, part: 0, status: "ready" };
+  session = { entry, guide, breath, duration, remainingMs: duration * 1000, part: 0, pose: 0, status: "ready" };
   const [pose, caption] = guide.figures[0];
   setPose($("setup-image"), pose);
   $("setup-caption").textContent = caption;
@@ -150,12 +150,18 @@ function renderStage() {
   const { entry, guide, part, breath } = session;
   const hasParts = !!guide.parts;
   const bySide = guide.parts === SIDES;
-  const [icon, caption] = guide.figures[hasParts && !bySide ? Math.min(part, guide.figures.length - 1) : 0];
+  const browsePoses = !hasParts && guide.figures.length > 1;
+  const figureIndex = hasParts ? Math.min(part, guide.figures.length - 1) : session.pose;
+  const [icon, caption] = guide.figures[figureIndex];
   const [activeIcon, activeCaption] = bySide ? guide.figures.at(-1) : [icon, caption];
   setPose($("stage-image"), activeIcon);
   $("stage-image").classList.toggle("mirrored", bySide && part === 1);
   $("stage-caption").textContent = breath ? "Füße aufgestellt lassen. Die Rippen weiten sich beim Einatmen." : activeCaption;
-  $("stage-count").textContent = hasParts ? `Teil ${part + 1} von ${guide.parts.length}` : "";
+  $("stage-count").textContent = hasParts
+    ? `Teil ${part + 1} von ${guide.parts.length}`
+    : browsePoses ? `Bild ${figureIndex + 1} von ${guide.figures.length}` : "";
+  $("pose-btn").hidden = !browsePoses;
+  $("pose-btn").textContent = figureIndex === guide.figures.length - 1 ? "Erste Position zeigen" : "Nächste Position zeigen";
   $("stage-title").textContent = hasParts ? guide.parts[part] : entry.title;
   $("breath-orb").hidden = !breath;
   const nextPart = guide.parts?.[part + 1];
@@ -327,6 +333,11 @@ narrator.onended = () => {
 };
 $("start-btn").onclick = startSession;
 $("pause-btn").onclick = togglePause;
+$("pose-btn").onclick = () => {
+  session.pose = (session.pose + 1) % session.guide.figures.length;
+  renderStage();
+  $("practice-status").textContent = $("stage-caption").textContent;
+};
 $("complete-btn").onclick = finishSession;
 $("leave-btn").onclick = () => returnHome(homeFocus);
 $("finish-btn").onclick = () => returnHome("home-title");
