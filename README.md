@@ -34,14 +34,17 @@ Lokal lassen sich die Dateiverweise mit `python3 .github/scripts/check-pages.py`
 
 ## Gesprochene Anleitung
 
-Die deutschen Anleitungen und kurzen Ansagen in `assets/audio/` wurden mit dem
-neuronalen Piper-Modell [Kerstin](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/kerstin/low)
-erzeugt. Die [Aufnahmen des Stimmdatensatzes](https://github.com/rhasspy/dataset-voice-kerstin)
-wurden unter CC0 veröffentlicht. Die App spielt diese Dateien direkt ab und lädt sie
-für den Offline-Modus. `node .github/scripts/narration-text.cjs` gibt die Sprechtexte aus.
-Beim Rendern verwenden die Anleitungen `length_scale=1.19` und kurze Pausen zwischen
-den Sätzen. Für die zeitgebundenen Ansagen gilt `length_scale=1.08`.
+Die deutschen Anleitungen und kurzen Ansagen in `assets/audio/` wurden mit
+[Supertonic 3](https://huggingface.co/supertone-oss-archive/supertonic-3) und dessen
+weiblicher Stimme F5 erzeugt. Die App speichert die MP3-Dateien für den Offline-Modus.
+Die gesprochenen Texte stehen in `.github/scripts/narration-text.cjs`. Die Anleitung
+folgt der Reihenfolge Ausgangsposition, Bewegung und Wiederholungen. Zwischen den
+Sinnabschnitten setzt der Renderer kurze Pausen.
 
+Aufnahmen benötigen Node.js, FFmpeg und das Python-Paket `supertonic==1.3.1`.
+Ein einzelnes Beispiel lässt sich mit
+`python .github/scripts/render-narration.py --track tag-3` neu erzeugen.
+Bei bereits vorhandenen Modellgewichten kann `--model-dir` verwendet werden.
 
 ## Übungsillustrationen und Bewegungsloops
 
