@@ -1,12 +1,12 @@
 {
   "name": "Beckenboden Challenge",
   "short_name": "Beckenboden",
-  "description": "Dein tägliches 15–25 Minuten Beckenbodentraining.",
+  "description": "30 geführte Einheiten für Beckenboden und Rumpf.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f7fb",
-  "theme_color": "#2f6fb2",
+  "background_color": "#f7f3eb",
+  "theme_color": "#f7f3eb",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }

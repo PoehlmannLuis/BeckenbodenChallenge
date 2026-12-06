@@ -1,265 +1,357 @@
-let currentDay = null;
-let timerInterval = null;
-let remaining = 0;
-let phase = "ready";
-let endAt = 0;
-let partIndex = 0;
-let guide = null;
-let narration = null;
-
 const $ = (id) => document.getElementById(id);
-
-function fmt(sec) {
-  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
-}
-
-function getStartDate() {
-  let s = localStorage.getItem("bbc_start");
-  if (!s) {
-    s = new Date().toISOString().slice(0, 10);
-    localStorage.setItem("bbc_start", s);
-  }
-  return s;
-}
-
-function getChallengeDay() {
-  const start = new Date(getStartDate() + "T00:00:00");
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const diff = Math.floor((today - start) / 86400000) + 1;
-  return Math.min(Math.max(diff, 1), 30);
-}
+const narrator = new Audio();
+const viewIds = ["home", "prep", "practice", "done"];
+const soundModes = ["voice", "gong", "silent"];
+let session;
+let tick;
+let wakeLock;
+let wakePending = false;
+let homeFocus;
+let sound = localStorage.getItem("bbc_sound");
+if (!soundModes.includes(sound)) sound = "voice";
 
 function getDoneDays() {
   try {
-    return JSON.parse(localStorage.getItem("bbc_done") || "{}");
+    const saved = JSON.parse(localStorage.getItem("bbc_done") || "{}");
+    return saved && typeof saved === "object" ? saved : {};
   } catch {
     return {};
   }
 }
 
-function markDone(day) {
-  const d = getDoneDays();
-  d[day] = true;
-  localStorage.setItem("bbc_done", JSON.stringify(d));
+function showView(view, focusId) {
+  for (const id of viewIds) $(`${id}-view`).hidden = id !== view;
+  $("program-link").hidden = view !== "home";
+  if (focusId) {
+    window.scrollTo(0, 0);
+    $(focusId).focus({ preventScroll: true });
+  }
 }
 
-function renderHome() {
-  const day = getChallengeDay();
-  const entry = CHALLENGE[day - 1];
-  const ph = PHASES[entry.phase - 1];
+function setPose(image, icon) {
+  image.src = `assets/exercises/${icon}.svg`;
+}
+
+function renderHome(focusId) {
   const done = getDoneDays();
-  const doneCount = Object.keys(done).length;
+  const next = CHALLENGE.find((entry) => !done[entry.day]);
+  const entry = next || CHALLENGE.at(-1);
+  const completed = CHALLENGE.filter((day) => done[day.day]).length;
+  $("home-phase").textContent = next ? `Tag ${entry.day} · ${PHASE_TITLES[entry.phase - 1]}` : "30 von 30 Tagen";
+  $("home-title").textContent = next ? "Deine nächste Einheit" : "Challenge geschafft";
+  $("home-exercise").textContent = next ? `${entry.title} · ca. ${entry.minutes} Min.` : "Du kannst jede Einheit im Programm erneut öffnen.";
+  $("continue-btn").hidden = !next;
+  $("continue-btn").onclick = next ? () => openDay(entry, "continue-btn") : null;
+  setPose($("home-image"), SESSION_GUIDES[entry.day - 1].figures[0][0]);
+  $("summary").textContent = `${completed} von 30 Einheiten abgeschlossen`;
+  $("program-progress").value = completed;
 
-  $("date").textContent = new Date().toLocaleDateString("de-DE", {
-    weekday: "long", day: "numeric", month: "long",
-  });
-  $("summary").textContent = `Tag ${day} von 30 · ${doneCount}/30 Tage erledigt`;
-
-  const badge = $("phase-badge");
-  badge.textContent = `Phase ${ph.n}: ${ph.name}`;
-  badge.style.background = ph.color;
-
-  const card = $("today-card");
-  card.classList.toggle("done", !!done[day]);
-  card.innerHTML = `
-    <img src="assets/exercises/${entry.icon}.svg" alt="" class="thumb"/>
-    <span class="meta">
-      <strong>${entry.title}</strong>
-      <span>ca. ${entry.minutes} Min. · ${entry.reps}</span>
-    </span>
-    <span class="check">${done[day] ? "✓" : ""}</span>`;
-  card.onclick = () => openDay(entry);
-
-  $("home-view").classList.remove("hidden");
-  $("detail-view").classList.add("hidden");
-  $("done-view").classList.add("hidden");
+  $("program-phases").replaceChildren(...PHASE_TITLES.map((title, index) => {
+    const days = CHALLENGE.filter((day) => day.phase === index + 1);
+    const phase = document.createElement("details");
+    phase.className = "phase";
+    phase.open = entry.phase === index + 1 || days.some((day) => focusId === `day-${day.day}`);
+    const heading = document.createElement("summary");
+    heading.innerHTML = `<span class="phase-number">${index + 1}</span><strong>${title}</strong><span class="phase-range">Tag ${days[0].day}–${days.at(-1).day}</span>`;
+    const list = document.createElement("ul");
+    for (const day of days) {
+      const row = document.createElement("li");
+      const button = document.createElement("button");
+      button.id = `day-${day.day}`;
+      button.type = "button";
+      button.className = "day-choice";
+      button.innerHTML = `<span class="day-number">Tag ${day.day}</span><span>${day.title}</span><span class="day-status">${done[day.day] ? "✓" : ""}</span>`;
+      if (done[day.day]) button.lastElementChild.setAttribute("aria-label", "Abgeschlossen");
+      if (day === next) button.setAttribute("aria-current", "step");
+      button.onclick = () => openDay(day, button.id);
+      row.append(button);
+      list.append(row);
+    }
+    phase.append(heading, list);
+    return phase;
+  }));
+  showView("home");
+  if (focusId) $(focusId).focus();
 }
 
-function openDay(entry) {
-  currentDay = entry;
-  guide = SESSION_GUIDES[entry.day - 1];
-  partIndex = 0;
-  $("voice-status").textContent = "";
-  phase = "ready";
-  remaining = entry.minutes * 60;
-  const ph = PHASES[entry.phase - 1];
+function figure([icon, caption]) {
+  const element = document.createElement("figure");
+  element.className = "pose";
+  const image = new Image();
+  image.alt = "";
+  setPose(image, icon);
+  const label = document.createElement("figcaption");
+  label.textContent = caption;
+  element.append(image, label);
+  return element;
+}
 
-  $("ex-phase").textContent = `Tag ${entry.day} · Phase ${ph.n}: ${ph.name}`;
+function openDay(entry, origin) {
+  homeFocus = origin;
+  const guide = SESSION_GUIDES[entry.day - 1];
+  const breath = entry.day === 1 ? BREATH_PRACTICE : null;
+  const duration = breath ? (breath.inhale + breath.exhale) * breath.repetitions : entry.minutes * 60;
+  session = { entry, guide, breath, duration, remainingMs: duration * 1000, part: 0, status: "ready" };
+  const [pose, caption] = guide.figures[0];
+  setPose($("setup-image"), pose);
+  $("setup-caption").textContent = caption;
+  $("ex-phase").textContent = `Tag ${entry.day} · ${PHASE_TITLES[entry.phase - 1]}`;
   $("ex-name").textContent = entry.title;
   $("ex-benefit").textContent = guide.benefit;
-  $("ex-figures").replaceChildren(...guide.figures.map(([icon, caption]) => {
-    const figure = document.createElement("figure");
-    const image = document.createElement("img");
-    image.src = `assets/exercises/${icon}.svg`;
-    image.alt = "";
-    const label = document.createElement("figcaption");
-    label.textContent = caption;
-    figure.append(image, label);
-    return figure;
-  }));
   $("ex-pos").textContent = entry.pos;
-  $("ex-steps").innerHTML = entry.steps.map((s) => `<li>${s}</li>`).join("");
-  $("ex-breath").textContent = "Atemführung: " + entry.breath;
-  $("ex-reps").textContent = `${entry.reps} · Laut: „${entry.sound}“ · ca. ${entry.minutes} Min.`;
-  $("done-msg").classList.add("hidden");
-  updatePartDisplay();
-  updateTimerDisplay();
-
-  $("home-view").classList.add("hidden");
-  $("detail-view").classList.remove("hidden");
-  $("ex-name").focus();
+  $("ex-breath").textContent = `Atemführung: ${entry.breath}`;
+  $("ex-reps").textContent = entry.reps;
+  $("ex-steps").replaceChildren(...entry.steps.map((text) => {
+    const item = document.createElement("li");
+    item.textContent = text;
+    return item;
+  }));
+  $("ex-figures").replaceChildren(...guide.figures.slice(1).map(figure));
+  $("prep-view").querySelector("details").open = false;
+  narrator.src = `assets/audio/tag-${entry.day}.mp3`;
+  stopNarration();
+  if (sound === "voice") prepareCues(partCueNames());
+  showView("prep", "ex-name");
 }
 
-function updatePartDisplay() {
-  const parts = guide.parts;
-  const status = $("part-status");
-  status.classList.toggle("hidden", !parts);
-  status.textContent = parts ? `Teil ${partIndex + 1} von ${parts.length}: ${parts[partIndex]}` : "";
-
-  const next = $("next-part-btn");
-  const nextPart = parts?.[partIndex + 1];
-  next.classList.toggle("hidden", !nextPart || !!guide.partSeconds || phase === "done");
-  next.disabled = phase !== "running";
-  next.textContent = nextPart ? `Weiter: ${nextPart}` : "";
-}
-
-function updateTimerDisplay() {
-  $("timer").textContent = fmt(remaining);
-  $("start-btn").textContent =
-    phase === "running" ? "Pause" : phase === "paused" ? "Weiter" : "Training starten";
-  const done = phase === "done";
-  $("start-btn").classList.toggle("hidden", done);
-  $("finish-btn").classList.toggle("hidden", !done);
-  $("listen-btn").classList.toggle("hidden", phase !== "ready");
-}
-
-function tickTimer() {
-  if (phase !== "running") return;
-  remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
-  if (remaining === 0) {
-    clearInterval(timerInterval);
-    phase = "done";
-    playGong("end");
-    markDone(currentDay.day);
-    $("done-msg").classList.remove("hidden");
-    updatePartDisplay();
-    $("finish-btn").classList.remove("hidden");
-    if (document.activeElement === $("start-btn")) $("finish-btn").focus();
-  } else if (guide.partSeconds) {
-    const elapsed = currentDay.minutes * 60 - remaining;
-    const activePart = Math.floor(elapsed / guide.partSeconds);
-    if (activePart !== partIndex) {
-      partIndex = activePart;
-      playGong("change");
-      updatePartDisplay();
-    }
-  }
-  updateTimerDisplay();
-}
-
-function toggleTimer() {
-  if (phase === "running") {
-    tickTimer();
-    if (phase === "done") return;
-    clearInterval(timerInterval);
-    phase = "paused";
-  } else {
-    stopNarration();
-    unlockGong();
-    if (phase === "ready") playGong("start");
-    phase = "running";
-    endAt = Date.now() + remaining * 1000;
-    timerInterval = setInterval(tickTimer, 250);
-  }
-  updatePartDisplay();
-  updateTimerDisplay();
-}
-
-function advancePart() {
-  if (phase !== "running" || guide.partSeconds || !guide.parts?.[partIndex + 1]) return;
-  partIndex++;
-  playGong("change");
-  if (!guide.parts[partIndex + 1]) $("start-btn").focus();
-  updatePartDisplay();
+function partCueNames() {
+  if (session.breath) return ["einatmen", "ausatmen"];
+  return session.guide.parts === SIDES ? ["seite"] : PART_CUES[session.entry.day] || [];
 }
 
 function stopNarration(message = "") {
-  if (narration) {
-    narration = null;
-    window.speechSynthesis.cancel();
-  }
+  narrator.pause();
+  narrator.currentTime = 0;
   $("listen-btn").textContent = "Anleitung anhören";
   $("voice-status").textContent = message;
 }
 
-function toggleNarration() {
-  if (narration) {
+async function toggleNarration() {
+  if (!narrator.paused) {
     stopNarration();
     return;
   }
-  const speech = window.speechSynthesis;
-  if (!speech || !window.SpeechSynthesisUtterance) {
-    stopNarration("Vorlesen ist in diesem Browser nicht verfügbar.");
-    return;
-  }
-  const { title, day, pos, steps, breath, reps } = currentDay;
-  const timing = guide.partSeconds
-    ? "Ein Gong kündigt nach jeder Minute den nächsten Teil oder das Ende an."
-    : guide.parts ? "Tippe nach jedem Teil auf Weiter. Ein Gong signalisiert den Wechsel." : "";
-  const text = [
-    `Tag ${day}. ${title}.`, guide.benefit, `Ausgangsposition: ${pos}.`,
-    ...steps.map((step) => `${step}.`), `Atemführung: ${breath}.`, `${reps}.`, timing,
-    "Wenn du bereit bist, tippe auf Training starten.",
-  ].join(" ").replaceAll("Sek.", "Sekunden").replaceAll("Min.", "Minuten");
-  const utterance = germanNarration(text);
-  narration = utterance;
-  utterance.onend = () => {
-    if (narration !== utterance) return;
-    stopNarration("Anleitung beendet. Du kannst jetzt das Training starten.");
-    if (document.activeElement === $("listen-btn")) $("start-btn").focus();
-  };
-  utterance.onerror = () => {
-    if (narration === utterance) stopNarration("Vorlesen ist gerade nicht verfügbar. Du kannst die Anleitung lesen und direkt starten.");
-  };
   $("listen-btn").textContent = "Vorlesen stoppen";
   $("voice-status").textContent = "";
-  speech.speak(utterance);
+  try {
+    await narrator.play();
+  } catch (error) {
+    if (error.name !== "AbortError" && session?.status === "ready") {
+      stopNarration("Die Aufnahme konnte gerade nicht abgespielt werden. Alle Schritte findest du unten.");
+    }
+  }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  $("start-btn").addEventListener("click", toggleTimer);
-  $("listen-btn").addEventListener("click", toggleNarration);
-  $("next-part-btn").addEventListener("click", advancePart);
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) tickTimer();
-  });
-  $("back-btn").addEventListener("click", () => {
-    stopNarration();
-    clearInterval(timerInterval);
-    phase = "ready";
-    renderHome();
-    $("today-card").focus();
-  });
-  $("finish-btn").addEventListener("click", () => {
-    clearInterval(timerInterval);
-    const done = getDoneDays();
-    if (Object.keys(done).length >= 30) {
-      $("home-view").classList.add("hidden");
-      $("detail-view").classList.add("hidden");
-      $("done-view").classList.remove("hidden");
-    } else {
-      renderHome();
-    }
-  });
-  $("restart-btn").addEventListener("click", () => {
-    localStorage.removeItem("bbc_start");
-    localStorage.removeItem("bbc_done");
-    renderHome();
-  });
-  renderHome();
+function formatTime(seconds) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
 
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js");
+function renderStage() {
+  const { entry, guide, part, breath } = session;
+  const hasParts = !!guide.parts;
+  const bySide = guide.parts === SIDES;
+  const [icon, caption] = guide.figures[hasParts && !bySide ? Math.min(part, guide.figures.length - 1) : 0];
+  const [activeIcon, activeCaption] = bySide ? guide.figures.at(-1) : [icon, caption];
+  setPose($("stage-image"), activeIcon);
+  $("stage-image").classList.toggle("mirrored", bySide && part === 1);
+  $("stage-caption").textContent = breath ? "Füße aufgestellt lassen. Die Rippen weiten sich beim Einatmen." : activeCaption;
+  $("stage-count").textContent = hasParts ? `Teil ${part + 1} von ${guide.parts.length}` : "";
+  $("stage-title").textContent = hasParts ? guide.parts[part] : entry.title;
+  $("breath-orb").hidden = !breath;
+  const nextPart = guide.parts?.[part + 1];
+  const next = $("next-part-btn");
+  next.hidden = !nextPart || !!guide.partSeconds;
+  next.textContent = bySide ? "Seite wechseln" : nextPart ? `Weiter: ${nextPart}` : "";
+}
+
+function setPart(part) {
+  session.part = part;
+  renderStage();
+  $("practice-status").textContent = session.guide.parts[part];
+  signal("change", session.guide.parts === SIDES ? "seite" : partCueNames()[part - 1]);
+}
+
+function signal(type, spoken) {
+  if (sound === "silent") return;
+  playGong(type);
+  if (sound === "voice" && spoken) {
+    const activeSession = session;
+    const part = session.part;
+    playSpokenCue(spoken, () => session === activeSession && session.status === "running" && session.part === part);
+  }
+}
+
+function renderClock() {
+  const { duration, remainingMs, breath } = session;
+  const elapsed = duration - remainingMs / 1000;
+  $("timer").textContent = formatTime(Math.ceil(remainingMs / 1000));
+  $("session-progress").value = elapsed / duration * 100;
+  if (!breath) return;
+  const cycle = breath.inhale + breath.exhale;
+  const intoCycle = elapsed % cycle;
+  const inhaling = intoCycle < breath.inhale;
+  const growing = inhaling ? intoCycle / breath.inhale : 1 - (intoCycle - breath.inhale) / breath.exhale;
+  $("breath-orb").style.setProperty("--breath-scale", 0.7 + 0.55 * growing);
+  const action = inhaling ? "Einatmen" : "Ausatmen";
+  $("stage-title").textContent = action;
+  if (session.breathAction !== action && session.status === "running") {
+    const activeSession = session;
+    const initial = !session.breathAction;
+    session.breathAction = action;
+    $("practice-status").textContent = action;
+    if (sound === "voice") {
+      playSpokenCue(action.toLowerCase(), () =>
+        session === activeSession && session.status === "running" && session.breathAction === action,
+        initial ? 0.48 : 0
+      );
+    }
+  }
+  $("stage-count").textContent = `Atemzug ${Math.min(breath.repetitions, Math.floor(elapsed / cycle) + 1)} von ${breath.repetitions}`;
+}
+
+function tickSession() {
+  if (session?.status !== "running") return;
+  session.remainingMs = Math.max(0, session.endAt - Date.now());
+  if (!session.remainingMs) {
+    finishSession();
+    return;
+  }
+  if (session.guide.partSeconds) {
+    const elapsed = session.duration - session.remainingMs / 1000;
+    const part = Math.floor(elapsed / session.guide.partSeconds);
+    if (part !== session.part) setPart(part);
+  }
+  renderClock();
+}
+
+async function keepScreenOn() {
+  if (!navigator.wakeLock || document.hidden || wakeLock || wakePending) return;
+  const activeSession = session;
+  wakePending = true;
+  try {
+    const lock = await navigator.wakeLock.request("screen");
+    if (session !== activeSession || session?.status !== "running") {
+      await lock.release();
+      return;
+    }
+    wakeLock = lock;
+    lock.addEventListener("release", () => {
+      if (wakeLock === lock) wakeLock = null;
+    });
+  } catch {
+    // Browsers and power-saving modes can deny the wake lock.
+  } finally {
+    wakePending = false;
+  }
+}
+
+function stopClock() {
+  clearInterval(tick);
+  stopSpokenCue();
+  if (wakeLock) {
+    wakeLock.release().catch(() => {});
+    wakeLock = null;
+  }
+}
+
+function runClock() {
+  session.status = "running";
+  session.endAt = Date.now() + session.remainingMs;
+  tick = setInterval(tickSession, 100);
+  $("pause-btn").textContent = "Pause";
+  $("next-part-btn").disabled = false;
+  if (sound !== "silent") unlockGong();
+  keepScreenOn();
+}
+
+function startSession() {
+  stopNarration();
+  $("practice-title").textContent = `Tag ${session.entry.day} · ${session.entry.title}`;
+  $("practice-status").textContent = "";
+  renderStage();
+  showView("practice", "practice-title");
+  runClock();
+  signal("start");
+  renderClock();
+}
+
+function togglePause() {
+  if (session.status === "paused") {
+    runClock();
+    $("practice-status").textContent = "Training läuft weiter.";
+    return;
+  }
+  tickSession();
+  if (session.status !== "running") return;
+  session.status = "paused";
+  stopClock();
+  $("pause-btn").textContent = "Fortsetzen";
+  $("next-part-btn").disabled = true;
+  $("practice-status").textContent = "Training pausiert.";
+}
+
+function finishSession() {
+  const day = session.entry.day;
+  session.status = "done";
+  stopClock();
+  if (sound !== "silent") unlockGong();
+  signal("end");
+  const done = getDoneDays();
+  done[day] = true;
+  localStorage.setItem("bbc_done", JSON.stringify(done));
+  const allDone = CHALLENGE.every((entry) => done[entry.day]);
+  $("done-day").textContent = `Tag ${day} von 30`;
+  $("done-title").textContent = allDone ? "Challenge geschafft" : "Einheit geschafft";
+  $("done-note").textContent = allDone ? "Du hast alle 30 Einheiten abgeschlossen." : MOVEMENT_LINKS[day] || session.guide.benefit;
+  showView("done", "done-title");
+}
+
+function returnHome(focus) {
+  if (["running", "paused"].includes(session?.status) && !window.confirm("Diese Einheit wirklich verlassen?")) return;
+  stopClock();
+  stopNarration();
+  session = null;
+  renderHome(focus);
+}
+
+$("home-btn").onclick = () => returnHome("home-title");
+$("program-link").onclick = (event) => {
+  event.preventDefault();
+  $("program-title").focus();
+};
+$("prep-back").onclick = () => returnHome(homeFocus);
+$("listen-btn").onclick = toggleNarration;
+narrator.onended = () => {
+  stopNarration("Anleitung beendet. Du kannst jetzt starten.");
+  if (document.activeElement === $("listen-btn")) $("start-btn").focus();
+};
+$("start-btn").onclick = startSession;
+$("pause-btn").onclick = togglePause;
+$("complete-btn").onclick = finishSession;
+$("leave-btn").onclick = () => returnHome(homeFocus);
+$("finish-btn").onclick = () => returnHome("home-title");
+$("next-part-btn").onclick = () => {
+  if (session.status !== "running" || session.guide.partSeconds || !session.guide.parts?.[session.part + 1]) return;
+  setPart(session.part + 1);
+  if ($("next-part-btn").hidden) $("pause-btn").focus();
+};
+$("sound-settings").onchange = (event) => {
+  sound = event.target.value;
+  localStorage.setItem("bbc_sound", sound);
+  if (sound === "voice") prepareCues(partCueNames());
+};
+document.querySelector(`input[name="sound"][value="${sound}"]`).checked = true;
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && session?.status === "running") {
+    tickSession();
+    if (session.status === "running") keepScreenOn();
   }
 });
+$("restart-btn").onclick = () => {
+  if (!window.confirm("Alle abgeschlossenen Einheiten zurücksetzen?")) return;
+  localStorage.removeItem("bbc_start");
+  localStorage.removeItem("bbc_done");
+  renderHome("home-title");
+};
+renderHome();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

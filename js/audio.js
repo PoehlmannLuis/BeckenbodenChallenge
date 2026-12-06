@@ -38,16 +38,50 @@ function playGong(cue) {
   for (const [delay, pitch, volume] of cues[cue]) strikeGong(at + delay, pitch, volume);
 }
 
-function germanNarration(text) {
-  const voices = window.speechSynthesis.getVoices().filter((voice) => /^de(?:[-_]|$)/i.test(voice.lang));
-  const utterance = new SpeechSynthesisUtterance(text);
-  const local = voices.filter((voice) => voice.localService);
-  const available = local.length ? local : voices;
-  const voice = available.find((candidate) => /natural|premium|enhanced|erweitert/i.test(candidate.name))
-    ?? available.find((candidate) => candidate.default) ?? available[0];
-  if (voice) utterance.voice = voice;
-  utterance.lang = voice?.lang || "de-DE";
-  utterance.rate = 0.88;
-  utterance.pitch = 0.95;
-  return utterance;
+const cueFiles = new Map();
+let spokenCue = null;
+
+function prepareCues(names) {
+  for (const name of names) {
+    if (!cueFiles.has(name)) {
+      cueFiles.set(name, fetch(`assets/audio/${name}.mp3`)
+        .then((response) => {
+          if (!response.ok) throw new Error("Audio konnte nicht geladen werden.");
+          return response.arrayBuffer();
+        })
+        .catch(() => {
+          cueFiles.delete(name);
+          return null;
+        }));
+    }
+  }
+}
+
+function stopSpokenCue() {
+  if (spokenCue) {
+    spokenCue.stop();
+    spokenCue = null;
+  }
+}
+
+async function playSpokenCue(name, isCurrent, delay = 0.48) {
+  if (!name || !gongContext) return;
+  try {
+    prepareCues([name]);
+    const file = await cueFiles.get(name);
+    if (!file || !isCurrent()) return;
+    const buffer = await gongContext.decodeAudioData(file.slice(0));
+    if (!isCurrent()) return;
+    stopSpokenCue();
+    const source = gongContext.createBufferSource();
+    source.buffer = buffer;
+    source.connect(gongContext.destination);
+    source.onended = () => {
+      if (spokenCue === source) spokenCue = null;
+    };
+    spokenCue = source;
+    source.start(gongContext.currentTime + delay);
+  } catch {
+    // The gong and on-screen cue are still available.
+  }
 }

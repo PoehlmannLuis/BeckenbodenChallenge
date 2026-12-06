@@ -6,7 +6,7 @@ const PHASES = [
 ];
 
 const CHALLENGE = [
-  { day: 1, phase: 1, title: "Wahrnehmung der 360-Grad-Atmung", minutes: 6, icon: "liegen",
+  { day: 1, phase: 1, title: "Wahrnehmung der 360-Grad-Atmung", minutes: 2, icon: "liegen",
     pos: "Rückenlage, Knie angestellt, Füße hüftbreit, Hände auf den seitlichen Rippenbögen",
     steps: ["Tief durch die Nase in die Hände einatmen – Brustkorb weitet sich 360° zur Seite und nach hinten", "Sanft auf „ssss“ durch den leicht geöffneten Mund ausatmen – Rumpf verengt sich, Beckenboden gibt nach"],
     breath: "4 Sek. einatmen (Beckenboden entspannt) – 6 Sek. ausatmen (passives Rückfedern)", reps: "10 Wiederholungen", sound: "ssss" },
@@ -271,3 +271,27 @@ const SESSION_GUIDES = [
     figures: [["happy-baby", "Rückenlage mit angezogenen Knien, die Hände greifen die Fußaußenkanten."]],
   },
 ];
+
+const PHASE_TITLES = ["Atmen & wahrnehmen", "Stabilität aufbauen", "Koordination & Reaktion", "Bewegung im Alltag"];
+
+const MOVEMENT_LINKS = {
+  1: "An Tag 2 verbindest du diese Atmung mit sanftem Anspannen und bewusstem Lösen.",
+  6: "An Tag 10 kehrt Katze-Kuh im Vierfüßlerstand wieder.",
+  8: "An Tag 9 hältst du die Brücke länger. An Tag 12 kommt das Gleiten mit einer Ferse dazu.",
+  13: "An Tag 16 wird aus dem kleinen diagonalen Impuls eine Streckbewegung im Bird-Dog.",
+  15: "An Tag 21 kombinierst du den schnellen Impuls mit einem Ausfallschritt.",
+  17: "An Tag 25 kommt im Seitstütz das Beinheben dazu.",
+  18: "An Tag 20 kommt sanfter Druck dazu, an Tag 27 eine Armbewegung.",
+  22: "An Tag 26 wiederholst du die Kniebeuge mit wechselndem Tempo.",
+  29: "An Tag 30 schließt du das Programm mit einer Einheit zum Loslassen ab.",
+};
+
+const PART_CUES = {
+  3: ["durchgang-2", "durchgang-3"],
+  14: ["sitz"],
+  15: ["satz-2", "satz-3"],
+  21: ["ausfallschritte"],
+  29: ["bruecke", "kniebeuge"],
+};
+
+const BREATH_PRACTICE = { inhale: 4, exhale: 6, repetitions: 10 };
