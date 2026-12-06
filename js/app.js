@@ -2,19 +2,27 @@ const $ = (id) => document.getElementById(id);
 const narrator = new Audio();
 const viewIds = ["home", "prep", "practice", "done"];
 const soundModes = ["voice", "gong", "silent"];
+const kinds = { technik: "Technik", kraft: "Kraft", erholung: "Erholung" };
+const progressKey = "bbc_program_done_v2";
+const favoritesKey = "bbc_program_favorites_v2";
+const levelKey = "bbc_program_level_v2";
+
 let session;
 let tick;
 let wakeLock;
 let wakePending = false;
 let homeFocus;
 let lastGong = "start";
+let listenQueue = [];
+let listening = false;
+let preferred = localStorage.getItem(levelKey) === "build" ? "build" : "basic";
 let sound = localStorage.getItem("bbc_sound");
 if (!soundModes.includes(sound)) sound = "voice";
 
-function getDoneDays() {
+function readObject(key) {
   try {
-    const saved = JSON.parse(localStorage.getItem("bbc_done") || "{}");
-    return saved && typeof saved === "object" ? saved : {};
+    const saved = JSON.parse(localStorage.getItem(key) || "{}");
+    return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
   } catch {
     return {};
   }
@@ -30,41 +38,80 @@ function showView(view, focusId) {
 }
 
 function setPose(image, icon) {
-  image.src = `assets/illustrations/${icon}.webp`;
+  if (icon) image.src = `assets/illustrations/${icon}.webp`;
+  else image.removeAttribute("src");
+}
+
+function updatePreferred(level) {
+  preferred = level;
+  localStorage.setItem(levelKey, level);
+}
+
+function checkLevel(name, level) {
+  document.querySelector(`input[name="${name}"][value="${level}"]`).checked = true;
 }
 
 function renderHome(focusId) {
-  const done = getDoneDays();
-  const next = CHALLENGE.find((entry) => !done[entry.day]);
-  const entry = next || CHALLENGE.at(-1);
-  const completed = CHALLENGE.filter((day) => done[day.day]).length;
-  $("home-phase").textContent = next ? `Tag ${entry.day} · ${PHASE_TITLES[entry.phase - 1]}` : "30 von 30 Tagen";
-  $("home-title").textContent = next ? "Deine nächste Einheit" : "Challenge geschafft";
-  $("home-exercise").textContent = next ? `${entry.title} · ca. ${entry.minutes} Min.` : "Du kannst jede Einheit im Programm erneut öffnen.";
+  const done = readObject(progressKey);
+  const completed = UNITS.filter((unit) => done[unit.number]).length;
+  const next = UNITS.find((unit) => !done[unit.number]);
+  const unit = next || UNITS.at(-1);
+  const previous = readObject("bbc_done");
+  const legacyCount = UNITS.filter((item) => previous[item.number] === true).length;
+
+  $("home-phase").textContent = next ? `Einheit ${unit.number} · ${PHASE_TITLES[unit.phase]}` : "30 von 30 Einheiten";
+  $("home-title").textContent = next ? "Deine nächste Einheit" : "Programm geschafft";
+  $("home-exercise").textContent = next
+    ? `${unit.title} · ca. ${unit.minutes[preferred === "basic" ? 0 : 1]} Min.`
+    : "Wähle vertraute Einheiten zum Wiederholen.";
   $("continue-btn").hidden = !next;
-  $("continue-btn").onclick = next ? () => openDay(entry, "continue-btn") : null;
-  setPose($("home-image"), SESSION_GUIDES[entry.day - 1].figures[0][0]);
-  $("summary").textContent = `${completed} von 30 Einheiten abgeschlossen`;
+  $("continue-btn").onclick = next ? () => openUnit(unit, "continue-btn") : null;
+  const preview = unit[preferred].map((dose) => MOVES[dose.move]).find((move) => move.image);
+  setPose($("home-image"), preview?.image || "liegen");
+  $("summary").textContent = `${completed} von ${UNITS.length} Einheiten abgeschlossen`;
   $("program-progress").value = completed;
+  $("legacy-summary").hidden = !legacyCount;
+  $("legacy-summary").textContent = `Bisheriger Trainingsplan · ${legacyCount} von 30 Einheiten abgeschlossen.`;
+  $("restart-btn").hidden = !completed;
+  checkLevel("home-level", preferred);
+
+  const favorites = readObject(favoritesKey);
+  const selected = UNITS.filter((item) => favorites[item.number]);
+  const repeats = !selected.length && !next ? UNITS.slice(25, 28) : selected;
+  $("repeat-view").hidden = !repeats.length;
+  $("repeat-units").replaceChildren(...repeats.map((item) => {
+    const button = document.createElement("button");
+    button.id = `repeat-${item.number}`;
+    button.type = "button";
+    button.className = "secondary";
+    button.textContent = item.title;
+    button.onclick = () => openUnit(item, button.id, favorites[item.number]);
+    return button;
+  }));
 
   $("program-phases").replaceChildren(...PHASE_TITLES.map((title, index) => {
-    const days = CHALLENGE.filter((day) => day.phase === index + 1);
+    const units = UNITS.filter((item) => item.phase === index);
     const phase = document.createElement("details");
     phase.className = "phase";
-    phase.open = entry.phase === index + 1 || days.some((day) => focusId === `day-${day.day}`);
+    phase.open = unit.phase === index || units.some((item) => focusId === `day-${item.number}`);
     const heading = document.createElement("summary");
-    heading.innerHTML = `<span class="phase-number">${index + 1}</span><strong>${title}</strong><span class="phase-range">Tag ${days[0].day}–${days.at(-1).day}</span>`;
+    heading.innerHTML = `<span class="phase-number">${index + 1}</span><strong>${title}</strong><span class="phase-range">${units[0].number}–${units.at(-1).number}</span>`;
     const list = document.createElement("ul");
-    for (const day of days) {
+    for (const item of units) {
       const row = document.createElement("li");
       const button = document.createElement("button");
-      button.id = `day-${day.day}`;
+      button.id = `day-${item.number}`;
       button.type = "button";
       button.className = "day-choice";
-      button.innerHTML = `<span class="day-number">Tag ${day.day}</span><span>${day.title}</span><span class="day-status">${done[day.day] ? "✓" : ""}</span>`;
-      if (done[day.day]) button.lastElementChild.setAttribute("aria-label", "Abgeschlossen");
-      if (day === next) button.setAttribute("aria-current", "step");
-      button.onclick = () => openDay(day, button.id);
+      button.innerHTML = `<span class="day-number">${item.number}</span><span>${item.title}</span><span class="day-status"></span>`;
+      if (done[item.number]) {
+        button.lastElementChild.textContent = "✓";
+        button.setAttribute("aria-label", `Einheit ${item.number}: ${item.title}, abgeschlossen`);
+      } else {
+        button.setAttribute("aria-label", `Einheit ${item.number}: ${item.title}`);
+      }
+      if (item === next) button.setAttribute("aria-current", "step");
+      button.onclick = () => openUnit(item, button.id);
       row.append(button);
       list.append(row);
     }
@@ -72,55 +119,110 @@ function renderHome(focusId) {
     return phase;
   }));
   showView("home");
-  if (focusId) $(focusId).focus();
+  if (focusId) ($(focusId) || $("home-title")).focus();
 }
 
-function figure([icon, caption]) {
-  const element = document.createElement("figure");
-  element.className = "pose";
-  const image = new Image();
-  image.alt = "";
-  setPose(image, icon);
-  const label = document.createElement("figcaption");
-  label.textContent = caption;
-  element.append(image, label);
-  return element;
+function buildChoices(unit, level) {
+  const count = Math.max(unit.basic.length, unit.build.length);
+  return Array.from({ length: count }, (_, index) => {
+    const alternatives = [unit.basic[index], unit.build[index], ...(unit.choices?.[index] || [])];
+    const unique = [...new Map(alternatives.map((dose) => [JSON.stringify(dose), dose])).values()];
+    if (unique.some((dose) => dose?.move === "sounds")) unique.push(undefined);
+    return {
+      options: [...new Set(unique)],
+      selected: unit[level][index],
+    };
+  });
 }
 
-function openDay(entry, origin) {
-  $("gong-feedback").hidden = true;
+function formatTime(seconds) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+function doseText(dose) {
+  const { sets, reps, seconds, move } = dose;
+  const amount = seconds
+    ? seconds >= 60 ? `${formatTime(seconds)} Min.` : `${seconds} Sek.`
+    : (move.startsWith("breath") || move === "sounds") ? `${reps} Atemzüge` : `${reps} Wiederholungen`;
+  const count = sets > 1 ? `${sets} × ${amount}` : amount;
+  return MOVES[move].side ? `${count} je Seite` : count;
+}
+
+function activeDoses() {
+  return session.choices.map((choice) => choice.selected).filter(Boolean);
+}
+
+function openUnit(unit, origin, repeat) {
   homeFocus = origin;
-  const guide = SESSION_GUIDES[entry.day - 1];
-  const breath = entry.day === 1 ? BREATH_PRACTICE : null;
-  const timedParts = guide.partSeconds > 0;
-  const manualParts = !!guide.parts && !timedParts;
-  let duration = entry.minutes * 60;
-  if (breath) duration = (breath.inhale + breath.exhale) * breath.repetitions;
-  if (timedParts) duration = guide.parts.length * guide.partSeconds;
-  session = { entry, guide, breath, duration, timedParts, manualParts, elapsedMs: 0, part: 0, pose: 0, status: "ready" };
-  const [pose, caption] = guide.figures[0];
-  setPose($("setup-image"), pose);
-  $("setup-caption").textContent = caption;
-  $("ex-phase").textContent = `Tag ${entry.day} · ${PHASE_TITLES[entry.phase - 1]}`;
-  $("ex-name").textContent = entry.title;
-  $("ex-benefit").textContent = guide.benefit;
-  $("ex-pos").textContent = entry.pos;
-  $("ex-breath").textContent = `Atemführung: ${entry.breath}`;
-  $("ex-reps").textContent = entry.reps;
-  $("ex-steps").replaceChildren(...entry.steps.map((text) => {
-    const item = document.createElement("li");
-    item.textContent = text;
-    return item;
-  }));
-  const additionalFigures = [...guide.figures.slice(1), ...(guide.alternateViews || [])];
-  $("ex-figures").replaceChildren(...additionalFigures.map(figure));
-  renderPartPlan();
-  renderMovementDemos(entry.day);
-  $("prep-view").querySelector("details").open = false;
-  narrator.src = `assets/audio/tag-${entry.day}.mp3`;
-  stopNarration();
-  prepareSound();
+  const level = repeat?.level in LEVELS ? repeat.level : preferred;
+  const choices = buildChoices(unit, level);
+  if (Array.isArray(repeat?.doses)) {
+    choices.forEach((choice, index) => {
+      if (index >= repeat.doses.length) return;
+      const match = choice.options.findIndex((dose) => JSON.stringify(dose ?? null) === JSON.stringify(repeat.doses[index]));
+      if (match >= 0) choice.selected = choice.options[match];
+    });
+  }
+  session = { unit, level, choices, status: "ready" };
+  $("gong-feedback").hidden = true;
+  $("ex-phase").textContent = `Einheit ${unit.number} · ${kinds[unit.kind]}`;
+  $("ex-name").textContent = unit.title;
+  $("ex-benefit").textContent = unit.purpose;
+  renderPrep();
   showView("prep", "ex-name");
+}
+
+function renderPrep(focusIndex) {
+  const { unit, level, choices } = session;
+  const doses = activeDoses();
+  const moves = doses.map((dose) => MOVES[dose.move]);
+  const equipment = [...new Set(moves.flatMap((move) => move.equipment || []))];
+  const preview = moves.find((move) => move.image);
+  checkLevel("prep-level", level);
+  $("equipment").textContent = equipment.length ? `Bereitlegen: ${equipment.join(", ")}` : "";
+  $("setup-figure").hidden = !preview;
+  setPose($("setup-image"), preview?.image);
+  $("setup-caption").textContent = preview?.setup || "";
+  const restText = unit.kind === "kraft"
+    ? "Kurzes Aufwärmen und 1:00 Min. Pause zwischen den Sätzen. Die Pause lässt sich beenden oder verlängern."
+    : unit.kind === "technik" ? "Bei mehreren Sätzen kannst du dazwischen 30 Sekunden pausieren." : "Übe so locker, wie es sich heute gut anfühlt.";
+  $("part-plan-note").textContent = `Ca. ${unit.minutes[level === "basic" ? 0 : 1]} Min. · ${restText}`;
+  $("part-plan-list").replaceChildren(...choices.map((choice, index) => {
+    const row = document.createElement("li");
+    const dose = choice.selected;
+    const move = dose && MOVES[dose.move];
+    const summary = document.createElement("strong");
+    summary.textContent = move ? `${move.title} · ${doseText(dose)}` : "Optionale Übung ausgelassen";
+    row.append(summary);
+    if (move) {
+      const description = document.createElement("p");
+      description.textContent = `${move.setup} ${move.cue}`;
+      row.append(description);
+    }
+    if (choice.options.length > 1) {
+      const select = document.createElement("select");
+      select.className = "plan-move";
+      select.setAttribute("aria-label", `Variante für Übung ${index + 1}`);
+      choice.options.forEach((option, i) => {
+        const label = option ? `${MOVES[option.move].title} · ${doseText(option)}` : "Übung auslassen";
+        const selected = JSON.stringify(option) === JSON.stringify(dose);
+        select.add(new Option(label, i, selected, selected));
+      });
+      select.onchange = () => {
+        choice.selected = choice.options[Number(select.value)];
+        renderPrep(index);
+      };
+      row.append(select);
+    }
+    return row;
+  }));
+  $("start-btn").disabled = !doses.length;
+  $("listen-btn").disabled = !doses.length;
+  stopNarration();
+  renderMovementDemos(moves);
+  if (sound !== "silent") prepareGong();
+  $("gong-test").hidden = sound === "silent";
+  if (focusIndex !== undefined) $("part-plan-list").children[focusIndex].querySelector("select").focus();
 }
 
 function closeDemo() {
@@ -134,11 +236,11 @@ function closeDemo() {
   $("demo-choices").querySelector('[aria-expanded="true"]')?.setAttribute("aria-expanded", "false");
 }
 
-function renderMovementDemos(day) {
+function renderMovementDemos(moves) {
   closeDemo();
-  const demos = MOVEMENT_DEMOS[day] || [];
-  $("movement-demo").hidden = !demos.length;
-  $("demo-choices").replaceChildren(...demos.map(([file, label]) => {
+  const demos = new Map(moves.filter((move) => move.loop).map((move) => [move.loop, move.title]));
+  $("movement-demo").hidden = !demos.size;
+  $("demo-choices").replaceChildren(...Array.from(demos, ([file, label]) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "secondary";
@@ -162,109 +264,42 @@ function renderMovementDemos(day) {
   }));
 }
 
-function partCueNames() {
-  if (session.breath) return ["einatmen", "ausatmen"];
-  if (session.guide.parts === SIDES) return ["seite"];
-  const { day } = session.entry;
-  return [START_CUES[day], ...(PART_CUES[day] || [])].filter(Boolean);
-}
-
 function stopNarration(message = "") {
+  listening = false;
+  listenQueue = [];
   narrator.pause();
   narrator.currentTime = 0;
   $("listen-btn").textContent = "Anleitung anhören";
   $("voice-status").textContent = message;
 }
 
-async function toggleNarration() {
-  closeDemo();
-  if (!narrator.paused) {
+function nextNarration() {
+  const move = listenQueue.shift();
+  if (!move) {
+    stopNarration("Anleitung beendet. Du kannst jetzt starten.");
+    if (document.activeElement === $("listen-btn")) $("start-btn").focus();
+    return;
+  }
+  narrator.src = `assets/audio/uebung-${move}.mp3`;
+  $("voice-status").textContent = MOVES[move].title;
+  narrator.play().catch((error) => {
+    if (error.name !== "AbortError" && listening) {
+      stopNarration("Die Aufnahme konnte gerade nicht abgespielt werden. Die Anleitung steht im Ablauf.");
+    }
+  });
+}
+
+function toggleNarration() {
+  if (listening) {
     stopNarration();
     return;
   }
+  closeDemo();
+  stopGong();
+  listenQueue = [...new Set(activeDoses().map((dose) => dose.move))];
+  listening = true;
   $("listen-btn").textContent = "Vorlesen stoppen";
-  $("voice-status").textContent = "";
-  try {
-    await narrator.play();
-  } catch (error) {
-    if (error.name !== "AbortError" && session?.status === "ready") {
-      stopNarration("Die Aufnahme konnte gerade nicht abgespielt werden. Alle Schritte findest du unten.");
-    }
-  }
-}
-
-function formatTime(seconds) {
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-}
-
-function partInstruction(index) {
-  const { entry, guide } = session;
-  if (guide.parts === SIDES) return `${entry.reps}. ${entry.breath}.`;
-  return guide.partInstructions?.[index] || "";
-}
-
-function renderPartPlan() {
-  const { guide, timedParts } = session;
-  $("part-plan").hidden = !guide.parts;
-  if (!guide.parts) return;
-  $("part-plan-note").textContent = timedParts
-    ? "Die Abschnitte wechseln automatisch. Mit Ton hörst du bei jedem Wechsel einen Gong."
-    : "Wechsle nach den angegebenen Wiederholungen. Mit Ton hörst du beim Wechsel einen Gong.";
-  $("part-plan-list").replaceChildren(...guide.parts.map((part, index) => {
-    const row = document.createElement("li");
-    const name = document.createElement("strong");
-    const sound = guide.partSounds?.[index];
-    const title = sound ? `${part} · „${sound}“` : part;
-    name.textContent = timedParts ? `${title} · ${formatTime(guide.partSeconds)} Min.` : title;
-    const instruction = document.createElement("span");
-    instruction.textContent = partInstruction(index);
-    row.append(name, instruction);
-    return row;
-  }));
-}
-
-function renderStage() {
-  const { entry, guide, part, breath } = session;
-  const hasParts = !!guide.parts;
-  const bySide = guide.parts === SIDES;
-  const browsePoses = !hasParts && guide.figures.length > 1;
-  const figureIndex = hasParts ? Math.min(part, guide.figures.length - 1) : session.pose;
-  const [icon, caption] = guide.figures[figureIndex];
-  const [activeIcon, activeCaption] = bySide ? guide.figures.at(-1) : [icon, caption];
-  setPose($("stage-image"), activeIcon);
-  $("stage-image").classList.toggle("mirrored", bySide && part === 1);
-  $("stage-caption").textContent = breath ? "Füße aufgestellt lassen. Die Rippen weiten sich beim Einatmen." : activeCaption;
-  const instruction = hasParts ? partInstruction(part) : "";
-  $("stage-instruction").hidden = !instruction;
-  $("stage-instruction").textContent = instruction;
-  $("stage-count").textContent = hasParts
-    ? `Teil ${part + 1} von ${guide.parts.length}`
-    : browsePoses ? `Bild ${figureIndex + 1} von ${guide.figures.length}` : "";
-  $("pose-btn").hidden = !browsePoses;
-  $("pose-btn").textContent = figureIndex === guide.figures.length - 1 ? "Erste Position zeigen" : "Nächste Position zeigen";
-  $("stage-title").textContent = hasParts ? guide.parts[part] : entry.title;
-  const activeSound = guide.partSounds?.[part];
-  $("stage-sound").hidden = !activeSound;
-  $("stage-sound-value").textContent = activeSound || "";
-  $("breath-orb").hidden = !breath;
-  const nextPart = guide.parts?.[part + 1];
-  const next = $("next-part-btn");
-  next.hidden = !nextPart || !session.manualParts;
-  next.textContent = bySide ? "Seite wechseln" : nextPart ? `Weiter: ${nextPart}` : "";
-  $("complete-btn").hidden = session.timedParts || (session.manualParts && !!nextPart);
-}
-
-function setPart(part) {
-  session.part = part;
-  renderStage();
-  $("practice-status").textContent = `${session.guide.parts[part]}. ${partInstruction(part)}`;
-  signal("change", session.guide.parts === SIDES ? "seite" : PART_CUES[session.entry.day]?.[part - 1]);
-}
-
-function prepareSound() {
-  $("gong-test").hidden = sound === "silent";
-  if (sound !== "silent") prepareGong();
-  if (sound === "voice") prepareCues(partCueNames());
+  nextNarration();
 }
 
 function soundGong(type) {
@@ -276,61 +311,91 @@ function soundGong(type) {
 }
 
 function signal(type, spoken) {
+  stopSpokenCue();
   if (sound === "silent") return;
   soundGong(type);
   if (sound === "voice" && spoken) {
     const activeSession = session;
-    const part = session.part;
-    playSpokenCue(spoken, () => session === activeSession && session.status === "running" && session.part === part);
+    const part = session.index;
+    playSpokenCue(spoken, () => session === activeSession && session.index === part
+      && ["running", "waiting"].includes(session.status));
   }
+}
+
+function buildStages(unit, doses) {
+  const stages = [];
+  if (unit.kind === "kraft") stages.push({ dose: WARMUP, set: 1, seconds: WARMUP.seconds });
+  const rest = unit.kind === "kraft" ? 60 : 30;
+  doses.forEach((dose, index) => {
+    for (let set = 1; set <= dose.sets; set++) {
+      const work = { dose, set, exercise: index + 1, seconds: dose.seconds };
+      if (MOVES[dose.move].side) stages.push({ ...work, side: 1 }, { ...work, side: 2 });
+      else stages.push(work);
+      if (set < dose.sets || (unit.kind === "kraft" && index < doses.length - 1)) {
+        stages.push({ rest: true, seconds: rest });
+      }
+    }
+  });
+  return stages;
+}
+
+function currentStage() {
+  return session.stages[session.index];
+}
+
+function stageDescription(stage) {
+  if (stage.rest) return "Pause";
+  return stage.dose.warmup ? "Aufwärmen" : MOVES[stage.dose.move].title;
+}
+
+function nextButtonLabel(stage, next) {
+  if (session.status === "waiting") return stage.dose.seconds ? "Zeit starten" : "Satz starten";
+  if (stage.rest) return "Pause beenden";
+  if (stage.dose.warmup) return "Aufwärmen beenden";
+  if (next?.side === 2) return "Seite wechseln";
+  if (!next) return "Einheit abschließen";
+  if (stage.dose.move === "walk") return "Gehen beenden";
+  if (stage.dose.move === "carry") return "Tragen beenden";
+  if (stage.seconds) return "Halten beenden";
+  return "Satz erledigt";
+}
+
+function renderStage() {
+  const stage = currentStage();
+  const next = session.stages[session.index + 1];
+  const move = stage.dose && MOVES[stage.dose.move];
+  const count = stage.rest || stage.dose.warmup ? ""
+    : `Übung ${stage.exercise} von ${session.exerciseCount} · Satz ${stage.set} von ${stage.dose.sets}${stage.side ? ` · Seite ${stage.side} von 2` : ""}`;
+  $("stage-title").textContent = stageDescription(stage);
+  $("stage-count").textContent = count;
+  $("stage-dose").hidden = stage.rest || stage.dose.warmup;
+  $("stage-dose").textContent = stage.dose ? doseText({ ...stage.dose, sets: 1 }) : "";
+  $("stage-art").hidden = !move?.image;
+  setPose($("stage-image"), move?.image);
+  $("stage-image").classList.toggle("mirrored", stage.side === 2);
+  $("stage-instruction").textContent = move?.cue || "Atme ruhig weiter. Fang mit dem nächsten Satz an, sobald du bereit bist.";
+  $("stage-caption").textContent = move?.setup || (next ? `Danach: ${stageDescription(next)}` : "");
+  $("clock").hidden = !stage.seconds;
+  $("time-label").textContent = stage.rest ? "Pause verbleibend" : "Verbleibend";
+  $("pause-btn").hidden = !stage.seconds || session.status === "waiting";
+  $("pause-btn").textContent = session.status === "paused" ? "Fortsetzen" : "Pause";
+  $("next-part-btn").textContent = nextButtonLabel(stage, next);
+  $("next-part-btn").disabled = session.status === "paused";
+  renderClock();
 }
 
 function renderClock() {
-  const { duration, elapsedMs, breath, part, guide, timedParts, manualParts } = session;
-  const elapsed = elapsedMs / 1000;
-  const remaining = Math.max(0, duration - elapsed);
-  $("time-label").textContent = manualParts ? "Trainingszeit" : timedParts ? "In diesem Teil verbleibend" : "Verbleibend";
-  $("total-time").hidden = !timedParts;
-  if (timedParts) $("total-time").textContent = `Gesamt verbleibend: ${formatTime(Math.ceil(remaining))}`;
-  const partRemaining = (part + 1) * guide.partSeconds - elapsed;
-  const seconds = manualParts ? Math.floor(elapsed) : Math.ceil(timedParts ? Math.max(0, partRemaining) : remaining);
-  $("timer").textContent = formatTime(seconds);
-  $("session-progress").value = manualParts ? part / guide.parts.length * 100 : elapsed / duration * 100;
-  if (!breath) return;
-  const cycle = breath.inhale + breath.exhale;
-  const intoCycle = elapsed % cycle;
-  const inhaling = intoCycle < breath.inhale;
-  const growing = inhaling ? intoCycle / breath.inhale : 1 - (intoCycle - breath.inhale) / breath.exhale;
-  $("breath-orb").style.setProperty("--breath-scale", 0.7 + 0.55 * growing);
-  const action = inhaling ? "Einatmen" : "Ausatmen";
-  $("stage-title").textContent = action;
-  if (session.breathAction !== action && session.status === "running") {
-    const activeSession = session;
-    const initial = !session.breathAction;
-    session.breathAction = action;
-    $("practice-status").textContent = action;
-    if (sound === "voice") {
-      playSpokenCue(action.toLowerCase(), () =>
-        session === activeSession && session.status === "running" && session.breathAction === action,
-        initial ? 0.48 : 0
-      );
-    }
-  }
-  $("stage-count").textContent = `Atemzug ${Math.min(breath.repetitions, Math.floor(elapsed / cycle) + 1)} von ${breath.repetitions}`;
+  const stage = currentStage();
+  if (stage.seconds) $("timer").textContent = formatTime(Math.max(0, Math.ceil(stage.seconds - session.elapsed / 1000)));
+  const fraction = stage.seconds ? Math.min(1, session.elapsed / (stage.seconds * 1000)) : 0;
+  $("session-progress").value = (session.index + fraction) / session.stages.length * 100;
 }
 
 function tickSession() {
-  if (session?.status !== "running") return;
-  session.elapsedMs = Math.max(0, Date.now() - session.startedAt);
-  if (!session.manualParts && session.elapsedMs >= session.duration * 1000) {
-    finishSession();
-    return;
-  }
-  if (session.timedParts) {
-    const part = Math.floor(session.elapsedMs / (session.guide.partSeconds * 1000));
-    if (part !== session.part) setPart(part);
-  }
-  renderClock();
+  if (session?.status !== "running" || !currentStage().seconds) return;
+  session.elapsed = performance.now() - session.startedAt;
+  if (session.elapsed >= currentStage().seconds * 1000) advanceStage();
+  else renderClock();
 }
 
 async function keepScreenOn() {
@@ -339,7 +404,7 @@ async function keepScreenOn() {
   wakePending = true;
   try {
     const lock = await navigator.wakeLock.request("screen");
-    if (session !== activeSession || session?.status !== "running") {
+    if (session !== activeSession || !["running", "waiting"].includes(session?.status)) {
       await lock.release();
       return;
     }
@@ -364,60 +429,106 @@ function stopClock() {
   }
 }
 
-function runClock() {
+function runStage() {
+  clearInterval(tick);
   session.status = "running";
-  session.startedAt = Date.now() - session.elapsedMs;
-  tick = setInterval(tickSession, 100);
-  $("pause-btn").textContent = "Pause";
-  $("next-part-btn").disabled = false;
-  if (sound === "voice") unlockVoice();
+  session.startedAt = performance.now() - session.elapsed;
+  if (currentStage().seconds) tick = setInterval(tickSession, 200);
   keepScreenOn();
 }
 
+function advanceStage() {
+  const previous = currentStage();
+  const previousWork = previous.rest ? session.stages[session.index - 1] : previous;
+  const next = session.stages[session.index + 1];
+  if (!next) {
+    finishSession(true);
+    return;
+  }
+  clearInterval(tick);
+  session.index++;
+  session.elapsed = 0;
+  if (!next.rest && (previous.rest || next.seconds)) session.status = "waiting";
+  else runStage();
+  renderStage();
+  $("practice-status").textContent = stageDescription(next);
+  const cue = next.rest ? "pause"
+    : next.side === 2 ? "seite"
+    : previousWork.dose.move === next.dose.move ? (previous.rest ? "start-bereit" : "naechster-satz")
+    : `uebung-${next.dose.move}`;
+  signal("change", cue);
+}
+
 function startSession() {
-  closeDemo();
   stopNarration();
-  $("practice-title").textContent = `Tag ${session.entry.day} · ${session.entry.title}`;
+  closeDemo();
+  const doses = activeDoses();
+  if (!doses.length) return;
+  session.exerciseCount = doses.length;
+  session.stages = buildStages(session.unit, doses);
+  session.index = 0;
+  session.elapsed = 0;
+  $("practice-title").textContent = `Einheit ${session.unit.number} · ${session.unit.title}`;
   $("practice-status").textContent = "";
+  if (sound === "voice") {
+    unlockVoice();
+    prepareCues([...SHARED_CUES, ...new Set(session.stages.filter((stage) => stage.dose)
+      .map((stage) => `uebung-${stage.dose.move}`))]);
+  }
+  runStage();
   renderStage();
   showView("practice", "practice-title");
-  runClock();
-  signal("start", START_CUES[session.entry.day]);
-  renderClock();
+  signal("start", `uebung-${currentStage().dose.move}`);
 }
 
 function togglePause() {
   if (session.status === "paused") {
-    runClock();
+    if (sound === "voice") unlockVoice();
+    runStage();
+    renderStage();
     $("practice-status").textContent = "Training läuft weiter.";
     return;
   }
-  tickSession();
   if (session.status !== "running") return;
+  session.elapsed = performance.now() - session.startedAt;
   session.status = "paused";
   stopClock();
-  $("pause-btn").textContent = "Fortsetzen";
-  $("next-part-btn").disabled = true;
+  renderStage();
   $("practice-status").textContent = "Training pausiert.";
 }
 
-function finishSession() {
-  const day = session.entry.day;
+function updateSaveButton() {
+  const saved = !!readObject(favoritesKey)[session.unit.number];
+  $("save-btn").textContent = saved ? "Zum Wiederholen gemerkt" : "Zum Wiederholen merken";
+  $("save-btn").setAttribute("aria-pressed", String(saved));
+}
+
+function finishSession(completed) {
   session.status = "done";
   stopClock();
-  signal("end");
-  const done = getDoneDays();
-  done[day] = true;
-  localStorage.setItem("bbc_done", JSON.stringify(done));
-  const allDone = CHALLENGE.every((entry) => done[entry.day]);
-  $("done-day").textContent = `Tag ${day} von 30`;
-  $("done-title").textContent = allDone ? "Challenge geschafft" : "Einheit geschafft";
-  $("done-note").textContent = allDone ? "Du hast alle 30 Einheiten abgeschlossen." : MOVEMENT_LINKS[day] || session.guide.benefit;
+  const { number } = session.unit;
+  const done = readObject(progressKey);
+  if (completed) {
+    signal("end");
+    done[number] = true;
+    localStorage.setItem(progressKey, JSON.stringify(done));
+  }
+  const allDone = UNITS.every((unit) => done[unit.number]);
+  $("done-day").textContent = `Einheit ${number} von ${UNITS.length}`;
+  $("done-title").textContent = !completed ? "Einheit unterbrochen" : allDone ? "Programm geschafft" : "Einheit geschafft";
+  $("done-note").textContent = !completed ? "Nimm dir eine Pause. Bei wiederkehrenden Beschwerden lass die Belastung durch eine Beckenboden-Physiotherapie abklären."
+    : allDone ? "Wähle vertraute Einheiten zum Wiederholen. In der Übersicht findest du deine gemerkten Einheiten." : "Wähle für den Wiedereinstieg aus, wie sich die Einheit angefühlt hat.";
+  $("done-feedback").hidden = !completed;
+  $("save-btn").hidden = !completed;
+  for (const input of $("done-feedback").querySelectorAll("input")) input.checked = false;
+  $("done-recommendation").textContent = "";
+  $("done-help").hidden = completed;
+  updateSaveButton();
   showView("done", "done-title");
 }
 
 function returnHome(focus) {
-  if (["running", "paused"].includes(session?.status) && !window.confirm("Diese Einheit wirklich verlassen?")) return;
+  if (["running", "waiting", "paused"].includes(session?.status) && !window.confirm("Diese Einheit wirklich verlassen?")) return;
   stopClock();
   stopNarration();
   closeDemo();
@@ -431,33 +542,58 @@ $("program-link").onclick = (event) => {
   event.preventDefault();
   $("program-title").focus();
 };
+$("home-level").onchange = (event) => {
+  updatePreferred(event.target.value);
+  renderHome();
+};
+$("prep-level").onchange = (event) => {
+  session.level = event.target.value;
+  session.choices = buildChoices(session.unit, session.level);
+  renderPrep();
+};
 $("prep-back").onclick = () => returnHome(homeFocus);
 $("listen-btn").onclick = toggleNarration;
 narrator.onended = () => {
-  stopNarration("Anleitung beendet. Du kannst jetzt starten.");
-  if (document.activeElement === $("listen-btn")) $("start-btn").focus();
+  if (listening) nextNarration();
 };
 $("start-btn").onclick = startSession;
 $("pause-btn").onclick = togglePause;
-$("pose-btn").onclick = () => {
-  session.pose = (session.pose + 1) % session.guide.figures.length;
-  renderStage();
-  $("practice-status").textContent = $("stage-caption").textContent;
-};
-$("complete-btn").onclick = finishSession;
+$("symptom-btn").onclick = () => finishSession(false);
 $("leave-btn").onclick = () => returnHome(homeFocus);
 $("finish-btn").onclick = () => returnHome("home-title");
 $("next-part-btn").onclick = () => {
-  if (session.status !== "running" || !session.manualParts || !session.guide.parts[session.part + 1]) return;
-  setPart(session.part + 1);
-  if ($("next-part-btn").hidden) $("complete-btn").focus();
+  if (session.status === "waiting") {
+    if (sound === "voice") unlockVoice();
+    runStage();
+    renderStage();
+    $("practice-status").textContent = "Satz gestartet.";
+  } else if (session.status === "running") advanceStage();
+};
+$("done-feedback").onchange = (event) => {
+  const feedback = event.target.value;
+  updatePreferred(feedback === "fine" ? session.level : "basic");
+  $("done-help").hidden = feedback !== "symptoms";
+  $("done-recommendation").textContent = {
+    fine: "Du kannst beim nächsten Mal mit dieser Stufe weitermachen.",
+    easier: "Für die nächste Einheit sind die Grundlagen vorausgewählt.",
+    symptoms: "Bei wiederkehrenden Beschwerden lass die Belastung fachlich abklären, bevor du steigerst.",
+  }[feedback];
+};
+$("save-btn").onclick = () => {
+  const favorites = readObject(favoritesKey);
+  const { number } = session.unit;
+  if (favorites[number]) delete favorites[number];
+  else favorites[number] = { level: session.level, doses: session.choices.map((choice) => choice.selected ?? null) };
+  localStorage.setItem(favoritesKey, JSON.stringify(favorites));
+  updateSaveButton();
 };
 $("sound-settings").onchange = (event) => {
   sound = event.target.value;
   localStorage.setItem("bbc_sound", sound);
   stopGong();
   $("gong-feedback").hidden = true;
-  prepareSound();
+  $("gong-test").hidden = sound === "silent";
+  if (sound !== "silent") prepareGong();
 };
 $("gong-test").onclick = () => {
   closeDemo();
@@ -472,15 +608,14 @@ $("demo-close").onclick = () => {
 };
 document.querySelector(`input[name="sound"][value="${sound}"]`).checked = true;
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && session?.status === "running") {
+  if (!document.hidden && ["running", "waiting"].includes(session?.status)) {
     tickSession();
-    if (session.status === "running") keepScreenOn();
+    if (["running", "waiting"].includes(session.status)) keepScreenOn();
   }
 });
 $("restart-btn").onclick = () => {
-  if (!window.confirm("Alle abgeschlossenen Einheiten zurücksetzen?")) return;
-  localStorage.removeItem("bbc_start");
-  localStorage.removeItem("bbc_done");
+  if (!window.confirm("Fortschritt dieses Trainingsplans zurücksetzen?")) return;
+  localStorage.removeItem(progressKey);
   renderHome("home-title");
 };
 renderHome();

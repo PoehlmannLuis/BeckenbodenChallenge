@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>30-Tage Beckenboden Challenge</title>
-  <meta name="description" content="30 geführte Einheiten für Beckenboden und Rumpf.">
+  <title>Beckenboden &amp; Rumpf | 30 Einheiten</title>
+  <meta name="description" content="Geführtes Beckenboden- und Rumpftraining rund ein Jahr nach der Geburt.">
   <meta name="theme-color" content="#f7f3eb">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/style.css">
@@ -14,19 +14,21 @@
 </head>
 <body>
   <header class="site-header frame">
-    <button id="home-btn" type="button" class="brand">Beckenboden<span>30 Tage</span></button>
+    <button id="home-btn" type="button" class="brand">Beckenboden &amp; Rumpf</button>
     <a id="program-link" href="#programm">Zum Programm <span aria-hidden="true">↓</span></a>
   </header>
   <main class="frame">
     <div id="gong-feedback" class="gong-feedback" hidden>
-      <p role="status">Die Wiedergabe wurde unterbrochen. Tippe auf „Gong erneut abspielen“.</p>
+      <p role="status">Die Wiedergabe wurde unterbrochen.</p>
       <button id="gong-retry" type="button" class="secondary">Gong erneut abspielen</button>
     </div>
+
     <section id="home-view" aria-labelledby="home-title">
       <div class="hero">
         <div class="hero-copy">
           <p id="home-phase" class="eyebrow"></p>
           <h1 id="home-title" tabindex="-1">Deine nächste Einheit</h1>
+          <p>Training rund ein Jahr nach der Geburt</p>
           <p id="home-exercise"></p>
           <button id="continue-btn" type="button" class="primary">Weitertrainieren <span aria-hidden="true">→</span></button>
         </div>
@@ -36,31 +38,48 @@
         <label id="summary" for="program-progress"></label>
         <progress id="program-progress" max="30" value="0"></progress>
       </div>
+      <p id="legacy-summary" class="status" hidden></p>
+      <fieldset id="home-level" class="sound-settings level-picker">
+        <legend>Dein Einstieg</legend>
+        <label><input type="radio" name="home-level" value="basic"> Grundlagen auffrischen</label>
+        <label><input type="radio" name="home-level" value="build"> Kraft aufbauen</label>
+      </fieldset>
+      <p class="status">30 Einheiten in sechs Blöcken. Bei vier bis fünf Einheiten pro Woche dauert der Plan etwa sechs bis acht Wochen.</p>
+      <section id="repeat-view" class="program" aria-labelledby="repeat-title" hidden>
+        <h2 id="repeat-title">Zum Wiederholen</h2>
+        <div id="repeat-units" class="demo-choices"></div>
+      </section>
       <section id="programm" class="program" aria-labelledby="program-title">
-        <h2 id="program-title" tabindex="-1">Dein 30-Tage-Programm</h2>
+        <h2 id="program-title" tabindex="-1">Deine 30 Einheiten</h2>
         <div id="program-phases" class="program-phases"></div>
       </section>
       <div class="home-footer">
         <details class="tips">
-          <summary>Wichtige Qualitäts-Checks</summary>
+          <summary>Belastung, Ausstattung und Beschwerden</summary>
           <ul>
-            <li>Niemals die Luft anhalten oder den Bauch nach außen drücken.</li>
-            <li>Pobacken und Oberschenkel nicht mitanspannen – die Anspannung soll innen spürbar sein.</li>
-            <li>Entspannung mindestens so lange wie die Anspannung.</li>
-            <li>„Pipi-Stopp“ nur einmalig zur Kontrolle, nie als Training.</li>
+            <li>Eine Matte und ein stabiler Stuhl ohne Rollen genügen für den Einstieg. Später kommen je nach Übung eine Wand, eine niedrige feste Stufe oder eine leichte Last dazu.</li>
+            <li>Atme während der Übungen weiter. Wähle die Bewegung so, dass du am Satzende noch einige saubere Wiederholungen könntest.</li>
+            <li>Steigere nach zwei gut vertragenen Einheiten jeweils eine Sache, etwa Wiederholungen, Bewegungsumfang oder Last.</li>
+            <li>Unterbrich bei Schmerzen, Druckgefühl im Becken oder Urinverlust. Bei wiederkehrenden Beschwerden kann eine Beckenboden-Physiotherapie die Belastung individuell abklären.</li>
           </ul>
-          <p>Bei stechenden Schmerzen (Symphyse/ISG), Druckgefühl in der Vagina oder Tröpfchenverlust: Belastung reduzieren und Physio konsultieren.</p>
+          <p><a href="https://csepguidelines.ca/guidelines/postpartum/">Bewegungsleitlinie nach der Geburt</a> · <a href="https://www.nice.org.uk/guidance/ng210/chapter/recommendations">NICE zu Beckenbodenbeschwerden</a></p>
         </details>
-        <button id="restart-btn" class="quiet" type="button">Challenge neu starten</button>
+        <button id="restart-btn" class="quiet" type="button">Fortschritt dieses Plans zurücksetzen</button>
       </div>
     </section>
 
     <section id="prep-view" class="session" aria-labelledby="ex-name" hidden>
-      <button id="prep-back" class="quiet back-button" type="button">← Zum Programm</button>
+      <button id="prep-back" class="quiet back-button" type="button">← Zur Übersicht</button>
       <p id="ex-phase" class="eyebrow"></p>
       <h1 id="ex-name" tabindex="-1"></h1>
       <p id="ex-benefit" class="intro"></p>
-      <figure id="setup-figure" class="pose">
+      <fieldset id="prep-level" class="sound-settings level-picker">
+        <legend>Variante für diese Einheit</legend>
+        <label><input type="radio" name="prep-level" value="basic"> Grundlagen</label>
+        <label><input type="radio" name="prep-level" value="build"> Aufbau</label>
+      </fieldset>
+      <p id="equipment" class="status"></p>
+      <figure id="setup-figure" class="pose" hidden>
         <img id="setup-image" alt="">
         <figcaption id="setup-caption"></figcaption>
       </figure>
@@ -70,6 +89,11 @@
       </div>
       <p id="voice-credit" class="voice-credit">KI-generierte Sprachanleitung</p>
       <p id="voice-status" class="status" role="status"></p>
+      <section id="part-plan" class="part-plan" aria-labelledby="part-plan-title">
+        <h2 id="part-plan-title">Ablauf der Einheit</h2>
+        <p id="part-plan-note"></p>
+        <ol id="part-plan-list"></ol>
+      </section>
       <section id="movement-demo" class="movement-demo" aria-labelledby="demo-heading" hidden>
         <h2 id="demo-heading">Bewegung ansehen</h2>
         <div id="demo-choices" class="demo-choices"></div>
@@ -78,11 +102,6 @@
           <button id="demo-close" class="quiet" type="button">Video schließen</button>
         </div>
       </section>
-      <section id="part-plan" class="part-plan" aria-labelledby="part-plan-title" hidden>
-        <h2 id="part-plan-title">Ablauf der Einheit</h2>
-        <p id="part-plan-note"></p>
-        <ol id="part-plan-list"></ol>
-      </section>
       <fieldset id="sound-settings" class="sound-settings">
         <legend>Signale im Training</legend>
         <label><input type="radio" name="sound" value="voice"> Stimme und Gong</label>
@@ -90,48 +109,47 @@
         <label><input type="radio" name="sound" value="silent"> Lautlos</label>
       </fieldset>
       <button id="gong-test" class="secondary" type="button">Gong testen</button>
-      <details class="instructions">
-        <summary>Alle Schritte und Positionen</summary>
-        <p id="ex-pos"></p>
-        <ol id="ex-steps"></ol>
-        <p id="ex-breath"></p>
-        <p id="ex-reps"></p>
-        <div id="ex-figures" class="exercise-figures"></div>
-      </details>
     </section>
 
-    <section id="practice-view" class="session practice" aria-labelledby="practice-title" hidden>
+    <section id="practice-view" class="session practice" aria-labelledby="stage-title" hidden>
       <p id="practice-title" tabindex="-1" class="eyebrow"></p>
       <div class="stage">
         <p id="stage-count" class="eyebrow"></p>
         <h1 id="stage-title"></h1>
-        <p id="stage-sound" class="stage-sound" hidden><span>Aktueller Laut</span> <strong id="stage-sound-value"></strong></p>
-        <div class="stage-art">
-          <div id="breath-orb" class="breath-orb" hidden></div>
-          <img id="stage-image" alt="">
-        </div>
-        <p id="stage-instruction" hidden></p>
+        <p id="stage-dose" class="stage-sound" hidden></p>
+        <div id="stage-art" class="stage-art" hidden><img id="stage-image" alt=""></div>
+        <p id="stage-instruction"></p>
         <p id="stage-caption"></p>
-        <button id="pose-btn" class="secondary pose-btn" type="button" hidden>Position wechseln</button>
       </div>
       <p id="practice-status" class="sr-only" role="status"></p>
       <div class="practice-time">
-        <div><span id="time-label" class="time-label">Verbleibend</span><strong id="timer" role="timer" aria-labelledby="time-label"></strong><small id="total-time" class="time-label" hidden></small></div>
+        <div id="clock"><span id="time-label" class="time-label">Verbleibend</span><strong id="timer" role="timer" aria-labelledby="time-label"></strong></div>
         <progress id="session-progress" max="100" value="0" aria-label="Fortschritt dieser Einheit"></progress>
       </div>
       <div class="action-row">
+        <button id="next-part-btn" type="button" class="primary"></button>
         <button id="pause-btn" type="button" class="secondary">Pause</button>
-        <button id="next-part-btn" type="button" class="primary" hidden></button>
-        <button id="complete-btn" type="button" class="secondary">Einheit abschließen</button>
       </div>
+      <button id="symptom-btn" class="quiet" type="button">Bei Beschwerden aufhören</button>
       <button id="leave-btn" class="quiet" type="button">Training verlassen</button>
     </section>
 
     <section id="done-view" class="session finish" aria-labelledby="done-title" hidden>
       <p id="done-day" class="eyebrow"></p>
-      <h1 id="done-title" tabindex="-1">Einheit geschafft</h1>
+      <h1 id="done-title" tabindex="-1"></h1>
       <p id="done-note" class="intro"></p>
-      <button id="finish-btn" class="primary" type="button">Zur Übersicht <span aria-hidden="true">→</span></button>
+      <fieldset id="done-feedback" class="sound-settings level-picker">
+        <legend>Wie hat es sich angefühlt?</legend>
+        <label><input type="radio" name="feedback" value="fine"> Gut machbar</label>
+        <label><input type="radio" name="feedback" value="easier"> Beim nächsten Mal leichter</label>
+        <label><input type="radio" name="feedback" value="symptoms"> Beschwerden</label>
+      </fieldset>
+      <p id="done-recommendation" class="status" role="status"></p>
+      <p id="done-help" class="status" hidden><a href="https://www.nice.org.uk/guidance/ng210/chapter/recommendations">Informationen zu Beckenbodenbeschwerden</a></p>
+      <div class="action-row">
+        <button id="save-btn" class="secondary" type="button" aria-pressed="false">Zum Wiederholen merken</button>
+        <button id="finish-btn" class="primary" type="button">Zur Übersicht <span aria-hidden="true">→</span></button>
+      </div>
     </section>
   </main>
   <script src="js/challenge.js"></script>
