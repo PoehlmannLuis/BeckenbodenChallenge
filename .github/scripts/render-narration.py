@@ -54,7 +54,7 @@ def main():
     tts = TTS(model="supertonic-3", model_dir=args.model_dir, intra_op_num_threads=2, inter_op_num_threads=1)
     style = tts.get_voice_style(voice_name="F5")
     for name in names:
-        audio = render(tts, style, tracks[name], name.startswith("tag-"))
+        audio = render(tts, style, tracks[name], name.startswith("uebung-"))
         with tempfile.TemporaryDirectory() as working:
             wav = Path(working) / "track.wav"
             tts.save_audio(audio, str(wav))

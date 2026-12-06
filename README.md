@@ -1,8 +1,13 @@
-# 30-Tage Beckenboden Challenge
+# Beckenboden & Rumpf
 
-Installierbare PWA (Progressive Web App) für Android & iOS mit dem
-30-Tage-Trainingsplan zur postpartalen Rehabilitation: jeden Tag eine
-Einheit à 5–10 Minuten in 4 Progressionsphasen.
+Installierbare PWA mit 30 Einheiten in sechs Blöcken für das Training rund
+ein Jahr nach der Geburt. Mit vier bis fünf Einheiten pro Woche dauert das
+Programm etwa sechs bis acht Wochen. Jede Einheit hat die Stufen Grundlagen
+und Aufbau, und einzelne Übungen lassen sich vor dem Start anpassen.
+
+Die App zeigt Sätze, Wiederholungen und Seiten an. Aufwärmen, Halteübungen und
+Pausen haben einen Timer. Nach der Einheit lassen sich die bevorzugte Stufe
+anpassen und Einheiten in der Übersicht zum Wiederholen merken.
 
 ## Lokal starten
 
@@ -25,8 +30,9 @@ Lokal lassen sich die Dateiverweise mit `python3 .github/scripts/check-pages.py`
 ## Struktur
 
 - `index.html` – App-Shell (Heute-Ansicht, Tagesdetail, Abschluss-Ansicht)
-- `js/challenge.js` – kompletter 30-Tage-Plan als Datenmodell (Phase, Position, Ausführung, Atemführung, Laut, Wiederholungen)
-- `js/app.js` – Challenge-Logik: Tag = Kalendertag seit Startdatum (localStorage), Fortschritt in localStorage
+- `js/challenge.js` – Übungsbibliothek, sechs Blöcke und Dosierung für beide Varianten
+- `js/app.js` – Auswahl der Übungen, Trainingsablauf, Fortschritt und Wiederholungsliste
+- Der neue Fortschritt hat einen eigenen Schlüssel in `localStorage`. Die Abschlüsse des bisherigen Plans werden separat angezeigt.
 - `assets/illustrations/*.webp` – generierte Positionsbilder
 - `assets/loops/*.mp4` – kurze animierte Bewegungsvorschauen
 - `manifest.webmanifest` + `icons/` – installierbar als PWA
@@ -37,13 +43,14 @@ Lokal lassen sich die Dateiverweise mit `python3 .github/scripts/check-pages.py`
 Die deutschen Anleitungen und kurzen Ansagen in `assets/audio/` wurden mit
 [Supertonic 3](https://huggingface.co/supertone-oss-archive/supertonic-3) und dessen
 weiblicher Stimme F5 erzeugt. Die App speichert die MP3-Dateien für den Offline-Modus.
-Die gesprochenen Texte stehen in `.github/scripts/narration-text.cjs`. Die Anleitung
-folgt der Reihenfolge Ausgangsposition, Bewegung und Wiederholungen. Zwischen den
-Sinnabschnitten setzt der Renderer kurze Pausen.
+Die gesprochenen Texte stehen in `.github/scripts/narration-text.cjs`. Die App spielt beim Vorlesen die Anleitungen der ausgewählten Übungen in ihrer
+Reihenfolge ab. Die gewählten Sätze und Wiederholungen erscheinen im Ablauf und
+im Training. Zwischen Ausgangsposition und Ausführung setzt der Renderer eine
+kurze Pause.
 
 Aufnahmen benötigen Node.js, FFmpeg und das Python-Paket `supertonic==1.3.1`.
 Ein einzelnes Beispiel lässt sich mit
-`python .github/scripts/render-narration.py --track tag-3` neu erzeugen.
+`python .github/scripts/render-narration.py --track uebung-sitFree` neu erzeugen.
 Bei bereits vorhandenen Modellgewichten kann `--model-dir` verwendet werden.
 
 ## Übungsillustrationen und Bewegungsloops
@@ -64,3 +71,11 @@ weiter in der jeweiligen Übungsanleitung.
 | Schwimmer | [Leicestershire Partnership NHS – Physio-based Pilates, S. 13](https://www.leicspart.nhs.uk/wp-content/uploads/2024/08/608-Physio-based-pilates.pdf#page=13) |
 | Heben und Tragen | [West Midlands Ambulance Service – Manual handling techniques](https://wellbeing.wmas.nhs.uk/wp-content/uploads/2022/06/Best-Practice-Manual-Handling-Tips.pdf#page=1) |
 | Happy Baby | [Royal United Hospitals Bath – Relaxing the Pelvic Floor, S. 2](https://www.ruh.nhs.uk/patients/services/physiotherapy/documents/PHY046_Relaxing_the_Pelvic_Floor.pdf#page=2) |
+
+## Fachliche Grundlagen
+
+Die Auswahl und Steigerung sind ein eigenständiges Trainingskonzept für die App.
+Die [CSEP-Leitlinie](https://csepguidelines.ca/guidelines/postpartum/) beschreibt den
+individuellen, beschwerdeorientierten Aufbau im ersten Jahr nach der Geburt.
+Die [NICE-Leitlinie](https://www.nice.org.uk/guidance/ng210/chapter/recommendations)
+beschreibt die Abklärung und Behandlung von Beckenbodenbeschwerden.
