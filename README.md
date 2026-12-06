@@ -13,8 +13,14 @@ python3 -m http.server 8000
 
 ## Deployment
 
-GitHub Pages via GitHub Actions (`.github/workflows/deploy-pages.yml`),
-aktiviert unter Settings → Pages → Source: "GitHub Actions".
+Änderungen an `main` werden nach erfolgreicher Validierung automatisch auf
+[GitHub Pages](https://poehlmannluis.github.io/BeckenbodenChallenge/) veröffentlicht.
+Pull Requests mit Ziel `main` durchlaufen dieselben Prüfungen. Die
+[Workflow-Läufe](https://github.com/PoehlmannLuis/BeckenbodenChallenge/actions/workflows/deploy-pages.yml)
+zeigen den Status. Unter **Settings → Pages → Source** ist **GitHub Actions** ausgewählt.
+
+Jede Veröffentlichung erhält einen eigenen Offline-Cache anhand des Git-Commits.
+Lokal lassen sich die Dateiverweise mit `python3 .github/scripts/check-pages.py` prüfen.
 
 ## Struktur
 

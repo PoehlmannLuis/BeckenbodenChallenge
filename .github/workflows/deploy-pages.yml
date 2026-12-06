@@ -1,29 +1,49 @@
 name: Deploy to GitHub Pages
 
 on:
+  pull_request:
+    branches: [main]
   push:
-    branches: ["main"]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: "pages"
-  cancel-in-progress: true
+  group: pages-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  deploy:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
+      - name: Validate JavaScript and PWA assets
+        run: |
+          for script in js/*.js sw.js; do
+            node --check "$script" || exit 1
+          done
+          python3 .github/scripts/check-pages.py
+      - name: Stage site with a release-specific offline cache
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir _site
+          cp -r index.html manifest.webmanifest sw.js assets css icons js _site/
+          sed -i "s/bbc-dev/bbc-${GITHUB_SHA}/" _site/sw.js
+          grep -Fx "const CACHE = \"bbc-${GITHUB_SHA}\";" _site/sw.js
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
-          path: "."
-      - id: deployment
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - name: Deploy validated site
         uses: actions/deploy-pages@v4
