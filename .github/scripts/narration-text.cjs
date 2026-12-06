@@ -25,9 +25,10 @@ for (const day of CHALLENGE) {
     : guide.partSeconds ? "Ein Gong kündigt den Wechsel an."
     : guide.parts ? "Tippe nach jedem Teil auf die Wechseltaste, wenn du so weit bist." : "";
   tracks["tag-" + day.day] = [
-    `Tag ${day.day}. ${title}.`, `${day.pos}.`,
+    `Willkommen zu Tag ${day.day}. Heute übst du: ${title}.`,
+    `Mach es dir in der Ausgangsposition bequem. ${day.pos}.`,
     ...steps.map((step) => `${step}.`), `${day.breath}.`, `${day.reps}.`, timing,
-    "Wenn du bereit bist, starte die Einheit.",
+    "Nimm dir einen Moment. Wenn du bereit bist, kannst du starten.",
   ].filter(Boolean).map(say).join(" ");
 }
 
@@ -35,9 +36,9 @@ Object.assign(tracks, {
   "einatmen": "Einatmen.",
   "ausatmen": "Ausatmen.",
   "seite": "Jetzt die Seite wechseln.",
-  "laut-fff": "Beginne mit einem leisen F wie beim Fauchen.",
-  "laut-ssss": "Wechsle jetzt zum Zischen mit einem langen S.",
-  "laut-schhh": "Wechsle jetzt zu einem leisen Sch.",
+  "laut-fff": "Beginne mit einem leisen F. Wie beim Fauchen.",
+  "laut-ssss": "Jetzt ein langes S. Lass den Atem sanft ausströmen.",
+  "laut-schhh": "Zum Schluss ein leises Sch.",
   "satz-2": "Der zweite Satz.",
   "satz-3": "Der dritte Satz.",
   "sitz": "Jetzt zur Lautausatmung in den Sitz wechseln.",

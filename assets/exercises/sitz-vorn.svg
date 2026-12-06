@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 214" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="top" x1="0" x2="0.85" y1="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#8ba695" />
+      <stop offset="1" stop-color="#53766a" />
+    </linearGradient>
+    <linearGradient id="trousers" x1="0" x2=".95" y1="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#57688e" />
+      <stop offset="1" stop-color="#344268" />
+    </linearGradient>
+    <pattern id="weave" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M1 1h.1M4 3h.1" stroke="#64776b" opacity=".21" />
+    </pattern>
+  </defs>
+  <path d="M54 144C44 103 82 66 137 48C188 32 258 47 274 98C289 145 252 170 184 174C106 179 63 180 54 144Z" fill="#e1dfce" opacity=".58" />
+  <path d="M235 65c14 3 26 10 34 22M242 57c20 5 35 15 45 29" stroke="#c6a889" opacity=".55" stroke-width="1.2" />
+  <path d="M30 190H290" stroke="#aba698" stroke-width="1.2" />
+  <path d="M106 192H135 M187 192H215" fill="none" stroke="#995c45" stroke-width="2.5" />
+  <path d="M111 116L102 188 M207 116L218 188" fill="none" stroke="#865c4a" stroke-width="5" />
+  <path d="M105 64Q160 51 215 64V110H105Z" fill="#e7c9a2" stroke="#865c4a" stroke-width="1.6" />
+  <path d="M103 115Q160 111 217 115L224 125H96Z" fill="#e7c9a2" stroke="#865c4a" stroke-width="1.6" />
+  <path d="M142 113Q131 128 126 145L123 181" fill="none" stroke="#263848" stroke-width="16.8" />
+  <path d="M142 113Q131 128 126 145L123 181" fill="none" stroke="url(#trousers)" stroke-width="15" />
+  <path d="M177 113Q190 128 194 145L198 181" fill="none" stroke="#263848" stroke-width="16.8" />
+  <path d="M177 113Q190 128 194 145L198 181" fill="none" stroke="url(#trousers)" stroke-width="15" />
+  <path d="M116 183Q123 176 129 181L134 187H108Q109 184 116 183Z" fill="#f7f3eb" stroke="#263848" stroke-width="1.6" />
+  <path d="M192 181Q198 176 205 183L213 187H187Z" fill="#f7f3eb" stroke="#263848" stroke-width="1.6" />
+  <path d="M139 60Q146 54 151 55H169Q174 55 182 61Q193 77 179 100L184 115Q160 124 136 115L142 100Q128 75 139 60Z" fill="url(#top)" stroke="#345549" stroke-width="1.5" />
+  <path d="M160 53V64" fill="none" stroke="#905e50" stroke-width="11.8" />
+  <path d="M160 53V64" fill="none" stroke="#c98b70" stroke-width="10" />
+  <ellipse cx="160" cy="30" rx="13" ry="16" fill="#263848" />
+  <path d="M148 32Q159 33 166 24Q172 29 173 38Q171 52 160 55Q148 51 147 40Z" fill="#c98b70" stroke="#905e50" stroke-width="1.6" />
+  <path d="M154 39h2 M164 39h2 M156 47q4 2 8 0" fill="none" stroke="#905e50" stroke-width="1.1" />
+  <path d="M139 71L126 95 129 133" fill="none" stroke="#905e50" stroke-width="9.8" />
+  <path d="M139 71L126 95 129 133" fill="none" stroke="#c98b70" stroke-width="8" />
+  <path d="M181 71L194 95 191 133" fill="none" stroke="#905e50" stroke-width="9.8" />
+  <path d="M181 71L194 95 191 133" fill="none" stroke="#c98b70" stroke-width="8" />
+</svg>

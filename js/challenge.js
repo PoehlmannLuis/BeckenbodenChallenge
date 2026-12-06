@@ -144,6 +144,7 @@ const SESSION_GUIDES = [
   {
     benefit: "Du vergleichst, wie sich verschiedene Ausatemlaute im Rumpf anfühlen. Später kombinierst du sie mit Bewegung und wechselnden Positionen.",
     figures: [["sitz-laut", "Aufrecht auf dem Stuhl sitzen, beide Füße flach auf dem Boden. Beim Ausatmen bleibt das Gesäß entspannt auf der Sitzfläche."]],
+    alternateViews: [["sitz-vorn", "Vorderansicht: Beide Füße stehen flach und leicht auseinander auf dem Boden."]],
     parts: ["Fauchen", "Zischen", "Weiches Sch"],
     partSounds: ["fff", "ssss", "schhh"],
     partInstructions: [
@@ -311,3 +312,30 @@ const PART_CUES = {
 };
 
 const BREATH_PRACTICE = { inhale: 4, exhale: 6, repetitions: 10 };
+
+const BRIDGE_DEMO = ["bruecke", "Schulterbrücke"];
+const SQUAT_DEMO = ["kniebeuge", "Kniebeuge"];
+const LUNGE_DEMO = ["ausfallschritt", "Ausfallschritt"];
+
+const MOVEMENT_DEMOS = {
+  8: [BRIDGE_DEMO],
+  9: [BRIDGE_DEMO],
+  10: [["katze-kuh", "Katze-Kuh"]],
+  12: [["fersen-gleiten", "Fersengleiten in der Brücke"]],
+  13: [["diagonalimpuls", "Diagonaler Impuls"]],
+  14: [BRIDGE_DEMO],
+  16: [["bird-dog", "Bird-Dog"]],
+  17: [["seitstuetz", "Seitstütz auf den Knien"]],
+  18: [["fersen-tip", "Ferse zur Matte führen"]],
+  19: [["knie-heben", "Knie knapp anheben"]],
+  20: [["ball-druck", "Käfer-Lage mit Ball"]],
+  21: [LUNGE_DEMO],
+  22: [SQUAT_DEMO],
+  23: [LUNGE_DEMO],
+  24: [["schwimmer", "Schwimmer"]],
+  25: [["seitstuetz-bein", "Beinheben im Seitstütz"]],
+  26: [SQUAT_DEMO],
+  27: [["kaefer-streckung", "Arm und Bein diagonal strecken"]],
+  28: [["heben", "Last aufnehmen und halten"]],
+  29: [["katze-kuh", "Katze-Kuh"], BRIDGE_DEMO, SQUAT_DEMO],
+};

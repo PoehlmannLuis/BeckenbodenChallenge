@@ -27,16 +27,37 @@ Lokal lassen sich die Dateiverweise mit `python3 .github/scripts/check-pages.py`
 - `index.html` – App-Shell (Heute-Ansicht, Tagesdetail, Abschluss-Ansicht)
 - `js/challenge.js` – kompletter 30-Tage-Plan als Datenmodell (Phase, Position, Ausführung, Atemführung, Laut, Wiederholungen)
 - `js/app.js` – Challenge-Logik: Tag = Kalendertag seit Startdatum (localStorage), Fortschritt in localStorage
-- `assets/exercises/*.svg` – Positions-Visualisierungen (liegen, sitz, vierfuss, stehen, hocke, seitstuetz, bauchlage, tabletop, bruecke)
+- `assets/illustrations/*.webp` – generierte Positionsbilder
+- `assets/loops/*.mp4` – kurze animierte Bewegungsvorschauen
 - `manifest.webmanifest` + `icons/` – installierbar als PWA
 - `sw.js` – Service Worker (Offline-Modus)
 
 ## Gesprochene Anleitung
 
-Die deutschen MP3-Dateien in `assets/audio/` wurden mit dem neuronalen Piper-Modell
-[Thorsten High](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/high)
-auf Basis von [Thorsten-Voice (CC0)](https://github.com/thorstenMueller/Thorsten-Voice)
-erzeugt. Die App spielt diese Dateien direkt ab und lädt sie für den Offline-Modus.
-Nach Textänderungen gibt `node .github/scripts/narration-text.cjs` die aktualisierten
-Sprechtexte aus. Für neue Aufnahmen das Modell mit ruhigem Tempo
-(`length_scale=1.10`) rendern und die MP3-Dateien unter demselben Namen ersetzen.
+Die deutschen Anleitungen und kurzen Ansagen in `assets/audio/` wurden mit dem
+neuronalen Piper-Modell [Kerstin](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/kerstin/low)
+erzeugt. Die [Aufnahmen des Stimmdatensatzes](https://github.com/rhasspy/dataset-voice-kerstin)
+wurden unter CC0 veröffentlicht. Die App spielt diese Dateien direkt ab und lädt sie
+für den Offline-Modus. `node .github/scripts/narration-text.cjs` gibt die Sprechtexte aus.
+Beim Rendern verwenden die Anleitungen `length_scale=1.19` und kurze Pausen zwischen
+den Sätzen. Für die zeitgebundenen Ansagen gilt `length_scale=1.08`.
+
+
+## Übungsillustrationen und Bewegungsloops
+
+Die App verwendet eigene, generierte Positionsbilder nach Bewegungsvorlagen und selbst erstellte stumme MP4-Schleifen. Im
+Vorbereitungsbildschirm lassen sich die Schleifen bei ausgewählten Übungen
+einzeln abspielen. Die Standbilder und Videos sind für den Offline-Modus verfügbar.
+Die Videos erklären den Bewegungsverlauf. Wiederholungen und Haltezeiten stehen
+weiter in der jeweiligen Übungsanleitung.
+
+| Grundform | Referenz |
+| --- | --- |
+| Sitz, Rückenlage und aufgestellte Füße | [Royal United Hospitals Bath – Pelvic floor exercises](https://ruh.nhs.uk/patients/patient_information/Pelvic_floor_exercises.pdf#page=1) |
+| Beckenbewegung, Schulterbrücke, Katze-Kuh, diagonaler Vierfüßlerstand und Knieheben | [Royal Berkshire NHS – Core exercise programme](https://www.royalberkshire.nhs.uk/media/qfljlxzd/physio-core-exercise-programme-matplusgynae.pdf) |
+| Käfer-Lage, Fersenkontakt und Arm-Bein-Streckung | [University Hospitals Plymouth – Back Rehabilitation Programme](https://www.plymouthhospitals.nhs.uk/display-pil/pil-back-rehabilitation-programme-3972/) |
+| Seitstütz und Beinheben | [Royal United Hospitals Bath – Lateral hip pain, S. 16](https://www.ruh.nhs.uk/patients/services/physiotherapy/documents/PHY067_Lateral_hip_pain.pdf#page=16) |
+| Kniebeuge und Ausfallschritt | [Cambridge University Hospitals – Early knee exercises](https://www.cuh.nhs.uk/our-services/physiotherapy-outpatients/outpatient-physio-resources/resources/knee/early-knee-exercises/) |
+| Schwimmer | [Leicestershire Partnership NHS – Physio-based Pilates, S. 13](https://www.leicspart.nhs.uk/wp-content/uploads/2024/08/608-Physio-based-pilates.pdf#page=13) |
+| Heben und Tragen | [West Midlands Ambulance Service – Manual handling techniques](https://wellbeing.wmas.nhs.uk/wp-content/uploads/2022/06/Best-Practice-Manual-Handling-Tips.pdf#page=1) |
+| Happy Baby | [Royal United Hospitals Bath – Relaxing the Pelvic Floor, S. 2](https://www.ruh.nhs.uk/patients/services/physiotherapy/documents/PHY046_Relaxing_the_Pelvic_Floor.pdf#page=2) |

@@ -30,7 +30,7 @@ function showView(view, focusId) {
 }
 
 function setPose(image, icon) {
-  image.src = `assets/exercises/${icon}.svg`;
+  image.src = `assets/illustrations/${icon}.webp`;
 }
 
 function renderHome(focusId) {
@@ -112,13 +112,54 @@ function openDay(entry, origin) {
     item.textContent = text;
     return item;
   }));
-  $("ex-figures").replaceChildren(...guide.figures.slice(1).map(figure));
+  const additionalFigures = [...guide.figures.slice(1), ...(guide.alternateViews || [])];
+  $("ex-figures").replaceChildren(...additionalFigures.map(figure));
   renderPartPlan();
+  renderMovementDemos(entry.day);
   $("prep-view").querySelector("details").open = false;
   narrator.src = `assets/audio/tag-${entry.day}.mp3`;
   stopNarration();
   prepareSound();
   showView("prep", "ex-name");
+}
+
+function closeDemo() {
+  const video = $("demo-video");
+  if (video.hasAttribute("src")) {
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+  }
+  $("demo-panel").hidden = true;
+  $("demo-choices").querySelector('[aria-expanded="true"]')?.setAttribute("aria-expanded", "false");
+}
+
+function renderMovementDemos(day) {
+  closeDemo();
+  const demos = MOVEMENT_DEMOS[day] || [];
+  $("movement-demo").hidden = !demos.length;
+  $("demo-choices").replaceChildren(...demos.map(([file, label]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "secondary";
+    button.textContent = label;
+    button.setAttribute("aria-controls", "demo-panel");
+    button.setAttribute("aria-expanded", "false");
+    button.onclick = () => {
+      const wasOpen = button.getAttribute("aria-expanded") === "true";
+      closeDemo();
+      if (wasOpen) return;
+      stopNarration();
+      stopGong();
+      button.setAttribute("aria-expanded", "true");
+      $("demo-panel").hidden = false;
+      const video = $("demo-video");
+      video.setAttribute("aria-label", label);
+      video.src = `assets/loops/${file}.mp4`;
+      video.play().catch(() => {});
+    };
+    return button;
+  }));
 }
 
 function partCueNames() {
@@ -136,6 +177,7 @@ function stopNarration(message = "") {
 }
 
 async function toggleNarration() {
+  closeDemo();
   if (!narrator.paused) {
     stopNarration();
     return;
@@ -333,6 +375,7 @@ function runClock() {
 }
 
 function startSession() {
+  closeDemo();
   stopNarration();
   $("practice-title").textContent = `Tag ${session.entry.day} · ${session.entry.title}`;
   $("practice-status").textContent = "";
@@ -377,6 +420,7 @@ function returnHome(focus) {
   if (["running", "paused"].includes(session?.status) && !window.confirm("Diese Einheit wirklich verlassen?")) return;
   stopClock();
   stopNarration();
+  closeDemo();
   session = null;
   $("gong-feedback").hidden = true;
   renderHome(focus);
@@ -416,10 +460,16 @@ $("sound-settings").onchange = (event) => {
   prepareSound();
 };
 $("gong-test").onclick = () => {
+  closeDemo();
   stopNarration();
   soundGong("start");
 };
 $("gong-retry").onclick = () => soundGong(lastGong);
+$("demo-close").onclick = () => {
+  const button = $("demo-choices").querySelector('[aria-expanded="true"]');
+  closeDemo();
+  button?.focus();
+};
 document.querySelector(`input[name="sound"][value="${sound}"]`).checked = true;
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && session?.status === "running") {
