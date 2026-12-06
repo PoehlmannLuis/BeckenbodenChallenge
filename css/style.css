@@ -100,6 +100,7 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 10px; }
 .stage-art img.mirrored { transform: scaleX(-1); }
 .breath-orb { position: absolute; width: 41%; aspect-ratio: 1; background: #8dbbaa; border: 1px solid #679e8e; border-radius: 50%; transform: scale(var(--breath-scale, .8)); transition: transform 110ms linear; }
 #stage-caption { max-width: 42ch; line-height: 1.45; color: var(--ink); font-size: .94rem; }
+.pose-btn { margin-top: 10px; }
 .practice-time { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; margin: 13px 4px 0; text-align: left; }
 .time-label { display: block; color: var(--muted); font-size: .73rem; }
 #timer { font-size: 1.7rem; font-variant-numeric: tabular-nums; }

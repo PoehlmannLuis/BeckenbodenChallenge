@@ -1,7 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M18 146H222" stroke="#b8c5d2" stroke-width="2"/>
-  <path d="M118 91 L141 110 L164 141 H174" stroke="#82a2b9" stroke-width="9"/>
-  <path d="M117 45 L118 92" stroke="#28465f" stroke-width="17"/>
-  <path d="M116 55 L103 82 M118 91 L92 110 L71 142 H54" stroke="#28465f" stroke-width="10"/>
-  <circle cx="117" cy="29" r="12" fill="#28465f"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 214" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="28" y="188" width="264" height="5" rx="2.5" fill="#aec9b9" />
+  <path d="M103 192H135 M216 192H238" fill="none" stroke="#6a9886" stroke-width="3" />
+  <path d="M161 112L187 140 218 182" fill="none" stroke="#263f52" stroke-width="15.6" />
+  <path d="M161 112L187 140 218 182" fill="none" stroke="#7e9fac" stroke-width="13" />
+  <g transform="translate(217 183) rotate(-29) scale(-1 1)">
+    <path d="M-5-7Q0-8 4-5L8-2 17 0Q22 1 22 5L-7 5Q-10 5-9 1Z" fill="#e2e8e4" stroke="#263f52" stroke-width="1.6" />
+    <path d="M-7 2H19" fill="none" stroke="#245c58" stroke-width="1" />
+  </g>
+  <path d="M140 64Q152 56 168 62Q179 74 174 96L176 117Q158 125 142 115L138 93Z" fill="#377f79" stroke="#245c58" stroke-width="2" />
+  <g transform="translate(153 45) rotate(0) scale(-1 1)">
+    <path d="M-13 9C-20 1-17-12-9-17 1-23 13-16 14-7L18-1Q20 2 15 3L14 10Q12 16 6 16L4 22H-9L-8 13Z" fill="#e4ad85" stroke="#805344" stroke-width="1.6" />
+    <path d="M-12 11C-22 4-19-12-11-17Q0-25 11-16L13-11Q4-15-2-11L-6-4-10-4Z" fill="#263f52" stroke="#263f52" stroke-width="1.6" />
+    <circle cx="8" cy="-4" r="1.4" fill="#263f52" />
+    <path d="M10 8L14 7" fill="none" stroke="#805344" stroke-width="1.15" />
+  </g>
+  <path d="M152 113L129 143 108 180" fill="none" stroke="#263f52" stroke-width="15.6" />
+  <path d="M152 113L129 143 108 180" fill="none" stroke="#355974" stroke-width="13" />
+  <g transform="translate(108 184) rotate(0) scale(-1 1)">
+    <path d="M-5-7Q0-8 4-5L8-2 17 0Q22 1 22 5L-7 5Q-10 5-9 1Z" fill="#f7f3eb" stroke="#263f52" stroke-width="1.6" />
+    <path d="M-7 2H19" fill="none" stroke="#245c58" stroke-width="1" />
+  </g>
+  <path d="M166 71L174 102 172 125" fill="none" stroke="#805344" stroke-width="10.6" />
+  <path d="M166 71L174 102 172 125" fill="none" stroke="#e4ad85" stroke-width="8" />
 </svg>
