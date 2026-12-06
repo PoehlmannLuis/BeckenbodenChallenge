@@ -18,6 +18,10 @@
     <a id="program-link" href="#programm">Zum Programm <span aria-hidden="true">↓</span></a>
   </header>
   <main class="frame">
+    <div id="gong-feedback" class="gong-feedback" hidden>
+      <p role="status">Die Wiedergabe wurde unterbrochen. Tippe auf „Gong erneut abspielen“.</p>
+      <button id="gong-retry" type="button" class="secondary">Gong erneut abspielen</button>
+    </div>
     <section id="home-view" aria-labelledby="home-title">
       <div class="hero">
         <div class="hero-copy">
@@ -76,6 +80,7 @@
         <label><input type="radio" name="sound" value="gong"> Nur Gong</label>
         <label><input type="radio" name="sound" value="silent"> Lautlos</label>
       </fieldset>
+      <button id="gong-test" class="secondary" type="button">Gong testen</button>
       <details class="instructions">
         <summary>Alle Schritte und Positionen</summary>
         <p id="ex-pos"></p>
@@ -91,6 +96,7 @@
       <div class="stage">
         <p id="stage-count" class="eyebrow"></p>
         <h1 id="stage-title"></h1>
+        <p id="stage-sound" class="stage-sound" hidden><span>Aktueller Laut</span> <strong id="stage-sound-value"></strong></p>
         <div class="stage-art">
           <div id="breath-orb" class="breath-orb" hidden></div>
           <img id="stage-image" alt="">

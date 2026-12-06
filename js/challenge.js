@@ -144,7 +144,8 @@ const SESSION_GUIDES = [
   {
     benefit: "Du vergleichst, wie sich verschiedene Ausatemlaute im Rumpf anfühlen. Später kombinierst du sie mit Bewegung und wechselnden Positionen.",
     figures: [["sitz-laut", "Aufrecht auf dem Stuhl sitzen, beide Füße flach auf dem Boden. Beim Ausatmen bleibt das Gesäß entspannt auf der Sitzfläche."]],
-    parts: ["Fauchen · „fff“", "Zischen · „ssss“", "Weiches „schhh“"],
+    parts: ["Fauchen", "Zischen", "Weiches Sch"],
+    partSounds: ["fff", "ssss", "schhh"],
     partInstructions: [
       "Atme dreimal ruhig ein und auf einem leisen „fff“ aus. Atme danach ruhig weiter.",
       "Atme dreimal ruhig ein und auf „ssss“ aus. Atme danach ruhig weiter.",
