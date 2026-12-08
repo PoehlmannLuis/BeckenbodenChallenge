@@ -5,8 +5,12 @@ ein Jahr nach der Geburt. Mit vier bis fünf Einheiten pro Woche dauert das
 Programm etwa sechs bis acht Wochen. Jede Einheit hat die Stufen Grundlagen
 und Aufbau, und einzelne Übungen lassen sich vor dem Start anpassen.
 
-Die App zeigt Sätze, Wiederholungen und Seiten an. Aufwärmen, Halteübungen und
-Pausen haben einen Timer. Nach der Einheit lassen sich die bevorzugte Stufe
+Die App berechnet die ungefähre Trainingsdauer aus dem gewählten Ablauf einschließlich
+Aufwärmen, Positionswechseln und Pausen. Wiederholungen erfolgen im eigenen Tempo.
+Satzpausen dauern bei Kraftübungen 60 Sekunden und bei Technikübungen 30 Sekunden.
+Nach dem Countdown geht es automatisch weiter. Der Timer lässt sich anhalten
+und eine Satzpause lässt sich direkt um 30 Sekunden verlängern.
+Nach der Einheit lassen sich die bevorzugte Stufe
 anpassen und Einheiten in der Übersicht zum Wiederholen merken.
 
 ## Lokal starten

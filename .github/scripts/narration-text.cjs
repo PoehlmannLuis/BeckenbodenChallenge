@@ -12,7 +12,6 @@ Object.assign(tracks, {
   seite: ["Wechsle die Seite."],
   pause: ["Mach eine kurze Pause."],
   "naechster-satz": ["Mach mit dem nächsten Satz weiter."],
-  "start-bereit": ["Die Pause ist vorbei. Starte, wenn du bereit bist."],
 });
 
 process.stdout.write(JSON.stringify(tracks, null, 2));
