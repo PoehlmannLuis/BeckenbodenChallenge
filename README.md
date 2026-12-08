@@ -59,11 +59,12 @@ Bei bereits vorhandenen Modellgewichten kann `--model-dir` verwendet werden.
 
 ## Übungsillustrationen und Bewegungsloops
 
-Die App verwendet eigene, generierte Positionsbilder nach Bewegungsvorlagen und selbst erstellte stumme MP4-Schleifen. Im
-Vorbereitungsbildschirm lassen sich die Schleifen bei ausgewählten Übungen
-einzeln abspielen. Die Standbilder und Videos sind für den Offline-Modus verfügbar.
-Die Videos erklären den Bewegungsverlauf. Wiederholungen und Haltezeiten stehen
-weiter in der jeweiligen Übungsanleitung.
+Die App verwendet eigene, generierte Positionsbilder nach Bewegungsvorlagen.
+Die stummen MP4-Schleifen zeigen für sechs Übungen jeweils mehrere einzeln
+geprüfte Bewegungsphasen im gleichen Illustrationsstil. Kurze Texthinweise
+benennen die Schritte. Die Videos lassen sich in der Vorbereitung einzeln
+abspielen und stehen ebenso wie die Standbilder offline zur Verfügung.
+Wiederholungen, Tempo und Haltezeiten richten sich nach der Übungsanleitung.
 
 | Grundform | Referenz |
 | --- | --- |
