@@ -67,6 +67,7 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: 10px; }
 .day-choice { width: 100%; display: grid; grid-template-columns: 44px 1fr auto; text-align: left; align-items: center; gap: 4px; min-height: 46px; padding: 8px; border-radius: 8px; border: 1px solid transparent; color: var(--ink); background: transparent; }
 .day-choice:is(:hover, [aria-current]) { background: var(--mint); border-color: #b7cfc2; }
 .day-number, .day-status { color: var(--teal); font-size: .75rem; font-weight: 750; }
+.day-duration { display: block; color: var(--muted); font-size: .75rem; font-weight: 500; }
 .home-footer { margin-top: 26px; }
 .tips, .instructions { background: var(--surface); border: 1px solid var(--line); border-radius: 15px; padding: 0 16px 12px; color: var(--muted); line-height: 1.55; }
 .tips:not([open]), .instructions:not([open]) { padding-bottom: 0; }

@@ -2,8 +2,11 @@
 
 Installierbare PWA mit 30 Einheiten in sechs Blöcken für das Training rund
 ein Jahr nach der Geburt. Mit vier bis fünf Einheiten pro Woche dauert das
-Programm etwa sechs bis acht Wochen. Jede Einheit hat die Stufen Grundlagen
-und Aufbau, und einzelne Übungen lassen sich vor dem Start anpassen.
+Programm etwa sechs bis acht Wochen. Beide Stufen sind auf etwa fünf bis zehn
+Minuten pro Einheit ausgelegt. Technik verbindet Koordination mit ruhiger
+Bewegung, Kraft wiederholt vertraute Übungen in mehreren Sätzen, und
+Erholungstage kombinieren lockeres Gehen mit einem ruhigen Ausklang.
+Einzelne Übungen lassen sich vor dem Start anpassen.
 
 Die App berechnet die ungefähre Trainingsdauer aus dem gewählten Ablauf einschließlich
 Aufwärmen, Positionswechseln und Pausen. Wiederholungen erfolgen im eigenen Tempo.
