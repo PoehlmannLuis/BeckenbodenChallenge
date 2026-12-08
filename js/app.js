@@ -103,13 +103,13 @@ function renderHome(focusId) {
       button.id = `day-${item.number}`;
       button.type = "button";
       button.className = "day-choice";
-      button.innerHTML = `<span class="day-number">${item.number}</span><span>${item.title}</span><span class="day-status"></span>`;
+      const duration = estimatedDuration(buildStages(item, item[preferred]));
+      button.innerHTML = `<span class="day-number">${item.number}</span><span>${item.title}<small class="day-duration">ca. ${duration} Min.</small></span><span class="day-status"></span>`;
+      const label = `Einheit ${item.number}: ${item.title}, ca. ${duration} Minuten`;
       if (done[item.number]) {
         button.lastElementChild.textContent = "✓";
-        button.setAttribute("aria-label", `Einheit ${item.number}: ${item.title}, abgeschlossen`);
-      } else {
-        button.setAttribute("aria-label", `Einheit ${item.number}: ${item.title}`);
       }
+      button.setAttribute("aria-label", done[item.number] ? `${label}, abgeschlossen` : label);
       if (item === next) button.setAttribute("aria-current", "step");
       button.onclick = () => openUnit(item, button.id);
       row.append(button);
@@ -195,9 +195,10 @@ function renderPrep(focusIndex) {
   if (stages[0]?.dose?.warmup) timing.push(`${formatTime(WARMUP.seconds)} Min. Aufwärmen`);
   if (rest) timing.push(`${rest.seconds} Sek. pro Pause`);
   const details = timing.length ? ` · ${timing.join(" · ")}.` : "";
+  const pace = doses.some((dose) => dose.reps) ? " Wiederholungen im eigenen Tempo." : "";
   const rhythm = rest ? " Nach der Pause geht es automatisch weiter." : "";
   $("part-plan-note").textContent = stages.length
-    ? `Ca. ${estimatedDuration(stages)} Min.${details} Wiederholungen im eigenen Tempo.${rhythm}`
+    ? `Ca. ${estimatedDuration(stages)} Min.${details}${pace}${rhythm}`
     : "Wähle mindestens eine Übung.";
   $("part-plan-list").replaceChildren(...choices.map((choice, index) => {
     const row = document.createElement("li");
@@ -377,6 +378,7 @@ function nextButtonLabel(stage, next) {
   if (!next) return "Einheit abschließen";
   if (stage.dose.move === "walk") return "Gehen beenden";
   if (stage.dose.move === "carry") return "Tragen beenden";
+  if (stage.dose.seconds && stage.dose.move.startsWith("breath")) return "Weiter";
   if (stage.seconds) return "Halten beenden";
   return "Satz erledigt";
 }
