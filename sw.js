@@ -15,7 +15,6 @@ const ASSETS = [
   "./assets/audio/naechster-satz.mp3",
   "./assets/audio/pause.mp3",
   "./assets/audio/seite.mp3",
-  "./assets/audio/start-bereit.mp3",
   "./assets/audio/uebung-armRaise.mp3",
   "./assets/audio/uebung-armSlide.mp3",
   "./assets/audio/uebung-birdDog.mp3",
