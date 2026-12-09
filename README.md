@@ -53,7 +53,10 @@ weiblicher Stimme F5 erzeugt. Die App speichert die MP3-Dateien für den Offline
 Die Texte stehen in `.github/scripts/narration-text.cjs`. In der Vorbereitung
 lassen sich die vollständigen Anleitungen optional anhören. Mit „Stimme und
 Gong“ sagt die App unmittelbar vor jedem Satz die Wiederholungszahl oder Dauer
-der gewählten Variante und einen kurzen Ausführungshinweis an. „Jetzt
+der gewählten Variante und den passenden Hinweis zur Beckenbodenansteuerung an.
+Die Hinweise stehen auch bei der jeweiligen Übung im Ablauf und während des
+Trainings. Sie benennen den Moment für sanftes Anspannen und bewusstes Loslassen
+oder führen bei Atem- und Erholungsübungen durch das Entspannen. „Jetzt
 beginnen“ gibt den Start frei. Bei Übungen mit Countdown läuft die Uhr erst
 danach an. Die Ansage lässt sich überspringen, und die Satzpausen laufen
 weiterhin automatisch ab.
