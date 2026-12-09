@@ -211,7 +211,10 @@ function renderPrep(focusIndex) {
     if (move) {
       const description = document.createElement("p");
       description.textContent = `${move.setup} ${move.cue}`;
-      row.append(description);
+      const pelvic = document.createElement("p");
+      pelvic.className = "pelvic-cue";
+      pelvic.textContent = move.pelvic;
+      row.append(description, pelvic);
     }
     if (choice.options.length > 1) {
       const select = document.createElement("select");
@@ -396,6 +399,8 @@ function renderStage() {
   $("stage-image").classList.toggle("mirrored", work.side === 2);
   $("stage-instruction").textContent = stage.rest ? `Als Nächstes: ${move.title} · Satz ${work.set} von ${work.dose.sets}`
     : stage.setup ? move.title : move.cue;
+  $("stage-pelvic").textContent = stage.rest ? PELVIC_REST : move.pelvic;
+  $("stage-caption").hidden = !!stage.dose;
   $("stage-caption").textContent = move.setup;
   $("clock").hidden = !stage.seconds;
   $("time-label").textContent = guiding ? "Beginnt nach der Ansage"
