@@ -318,4 +318,9 @@ const UNITS = [
 }));
 
 const WARMUP = { ...time("walk",90), warmup: true };
-const SHARED_CUES = ["seite", "pause", "naechster-satz"];
+
+function doseCueName(dose) {
+  if (dose.seconds) return `dauer-${dose.seconds}`;
+  const unit = dose.move === "sounds" || dose.move.startsWith("breath") ? "atem" : "wdh";
+  return `${unit}-${dose.reps}`;
+}

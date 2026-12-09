@@ -50,10 +50,13 @@ Lokal lassen sich die Dateiverweise mit `python3 .github/scripts/check-pages.py`
 Die deutschen Anleitungen und kurzen Ansagen in `assets/audio/` wurden mit
 [Supertonic 3](https://huggingface.co/supertone-oss-archive/supertonic-3) und dessen
 weiblicher Stimme F5 erzeugt. Die App speichert die MP3-Dateien für den Offline-Modus.
-Die gesprochenen Texte stehen in `.github/scripts/narration-text.cjs`. Die App spielt beim Vorlesen die Anleitungen der ausgewählten Übungen in ihrer
-Reihenfolge ab. Die gewählten Sätze und Wiederholungen erscheinen im Ablauf und
-im Training. Zwischen Ausgangsposition und Ausführung setzt der Renderer eine
-kurze Pause.
+Die Texte stehen in `.github/scripts/narration-text.cjs`. In der Vorbereitung
+lassen sich die vollständigen Anleitungen optional anhören. Mit „Stimme und
+Gong“ sagt die App unmittelbar vor jedem Satz die Wiederholungszahl oder Dauer
+der gewählten Variante und einen kurzen Ausführungshinweis an. „Jetzt
+beginnen“ gibt den Start frei. Bei Übungen mit Countdown läuft die Uhr erst
+danach an. Die Ansage lässt sich überspringen, und die Satzpausen laufen
+weiterhin automatisch ab.
 
 Aufnahmen benötigen Node.js, FFmpeg und das Python-Paket `supertonic==1.3.1`.
 Ein einzelnes Beispiel lässt sich mit
