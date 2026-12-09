@@ -1,5 +1,6 @@
 import json
 import re
+import subprocess
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -29,7 +30,17 @@ assets = re.search(r"const ASSETS = (\[.*?\]);", worker, re.S)
 if not assets:
     raise SystemExit("Service worker precache list is missing.")
 
-site.paths.update(re.findall(r'"([^"]+)"', assets[1]))
+cached_paths = re.findall(r'"([^"]+)"', assets[1])
+cached = {Path(path) for path in cached_paths}
+tracks = json.loads(subprocess.check_output(
+    ["node", str(Path(__file__).with_name("narration-text.cjs"))], text=True,
+))
+uncached = sorted(f"assets/audio/{name}.mp3" for name in tracks
+                  if Path(f"assets/audio/{name}.mp3") not in cached)
+if uncached:
+    raise SystemExit("Audio missing from offline cache: " + ", ".join(uncached))
+
+site.paths.update(cached_paths)
 missing = sorted(path for path in site.paths if path.startswith("/") or not Path(path).exists())
 if missing:
     raise SystemExit("Missing or non-relative Pages assets: " + ", ".join(missing))

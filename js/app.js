@@ -9,6 +9,7 @@ const levelKey = "bbc_program_level_v2";
 
 let session;
 let tick;
+let cueDeadline;
 let wakeLock;
 let wakePending = false;
 let homeFocus;
@@ -323,16 +324,9 @@ function soundGong(type) {
   });
 }
 
-function signal(type, spoken) {
+function signal(type) {
   stopSpokenCue();
-  if (sound === "silent") return;
-  soundGong(type);
-  if (sound === "voice" && spoken) {
-    const activeSession = session;
-    const part = session.index;
-    playSpokenCue(spoken, () => session === activeSession && session.index === part
-      && session.status === "running");
-  }
+  if (sound !== "silent") soundGong(type);
 }
 
 function buildStages(unit, doses) {
@@ -389,6 +383,7 @@ function renderStage() {
   const work = stage.dose ? stage : next;
   const move = MOVES[work.dose.move];
   const paused = session.status === "paused";
+  const guiding = session.status === "guiding" || (paused && session.resumeCue);
   const extendButton = $("extend-rest-btn");
   const count = work.dose.warmup ? ""
     : `Übung ${work.exercise} von ${session.exerciseCount} · Satz ${work.set} von ${work.dose.sets}${work.side ? ` · Seite ${work.side} von 2` : ""}`;
@@ -403,11 +398,12 @@ function renderStage() {
     : stage.setup ? move.title : move.cue;
   $("stage-caption").textContent = move.setup;
   $("clock").hidden = !stage.seconds;
-  $("time-label").textContent = stage.rest ? "Pause verbleibend" : stage.setup ? "Start in" : "Verbleibend";
+  $("time-label").textContent = guiding ? "Beginnt nach der Ansage"
+    : stage.rest ? "Pause verbleibend" : stage.setup ? "Start in" : "Verbleibend";
   $("pause-btn").textContent = paused ? "Fortsetzen" : stage.rest ? "Pausentimer anhalten" : "Anhalten";
   if (!stage.rest && document.activeElement === extendButton) $("pause-btn").focus({ preventScroll: true });
   extendButton.hidden = !stage.rest;
-  $("next-part-btn").textContent = nextButtonLabel(stage, next);
+  $("next-part-btn").textContent = guiding ? "Ansage überspringen" : nextButtonLabel(stage, next);
   $("next-part-btn").disabled = paused;
   renderClock();
 }
@@ -432,7 +428,7 @@ async function keepScreenOn() {
   wakePending = true;
   try {
     const lock = await navigator.wakeLock.request("screen");
-    if (session !== activeSession || session.status !== "running") {
+    if (session !== activeSession || !["running", "guiding"].includes(session.status)) {
       await lock.release();
       return;
     }
@@ -449,6 +445,7 @@ async function keepScreenOn() {
 
 function stopClock() {
   clearInterval(tick);
+  clearTimeout(cueDeadline);
   stopSpokenCue();
   stopGong();
   if (wakeLock) {
@@ -466,7 +463,6 @@ function runStage() {
 }
 
 function advanceStage() {
-  const previous = currentStage();
   const next = session.stages[session.index + 1];
   if (!next) {
     finishSession(true);
@@ -474,25 +470,50 @@ function advanceStage() {
   }
   session.index++;
   session.elapsed = 0;
-  runStage();
-  renderStage();
-  $("practice-status").textContent = stageDescription(next);
-  signal("change", transitionCue(previous, next));
+  enterStage("change");
 }
 
-function transitionCue(previous, next) {
-  const upcoming = session.stages[session.index + 1];
-  if (next.sideChange || next.side === 2 && !previous.setup) return "seite";
-  if (next.setup) return `uebung-${upcoming.dose.move}`;
-  if (next.rest) {
-    return upcoming.seconds && upcoming.dose.move !== previous.dose.move
-      ? `uebung-${upcoming.dose.move}` : "pause";
+function stageCues(stage) {
+  if (stage.rest) return ["pause"];
+  if (stage.sideChange) return ["seite"];
+  if (stage.setup) return [];
+  const cues = [doseCueName(stage.dose), `satz-${stage.dose.move}`, "jetzt"];
+  if (stage.side === 2 && !stage.seconds) cues.unshift("seite");
+  return cues;
+}
+
+function finishCue() {
+  if (session?.status !== "guiding") return;
+  clearTimeout(cueDeadline);
+  stopSpokenCue();
+  runStage();
+  renderStage();
+  $("practice-status").textContent = "Jetzt beginnen.";
+}
+
+function guideStage() {
+  clearInterval(tick);
+  session.status = "guiding";
+  renderStage();
+  $("practice-status").textContent = "Ansage läuft.";
+  keepScreenOn();
+  // Keep the session usable if playback never starts or the device suspends audio.
+  cueDeadline = setTimeout(finishCue, 15000);
+  playSpokenCue(stageCues(currentStage()), finishCue);
+}
+
+function enterStage(gong) {
+  signal(gong);
+  const stage = currentStage();
+  if (sound === "voice" && stage.dose) {
+    guideStage();
+    return;
   }
-  if (previous.setup || previous.rest && next.seconds) return null;
-  if (previous.rest && session.stages[session.index - 2].dose.move === next.dose.move) {
-    return "naechster-satz";
-  }
-  return `uebung-${next.dose.move}`;
+  runStage();
+  renderStage();
+  $("practice-status").textContent = stageDescription(stage);
+  const cues = stageCues(stage);
+  if (sound === "voice" && cues.length) playSpokenCue(cues);
 }
 
 function startSession() {
@@ -508,25 +529,28 @@ function startSession() {
   $("practice-status").textContent = "";
   if (sound === "voice") {
     unlockVoice();
-    prepareCues([...SHARED_CUES, ...new Set(session.stages.filter((stage) => stage.dose)
-      .map((stage) => `uebung-${stage.dose.move}`))]);
+    prepareCues(new Set(session.stages.flatMap(stageCues)));
   }
-  runStage();
-  renderStage();
+  enterStage("start");
   showView("practice", "practice-title");
-  signal("start", `uebung-${currentStage().dose.move}`);
 }
 
 function togglePause() {
   if (session.status === "paused") {
     if (sound === "voice") unlockVoice();
+    if (session.resumeCue) {
+      session.resumeCue = false;
+      guideStage();
+      return;
+    }
     runStage();
     renderStage();
     $("practice-status").textContent = "Training läuft weiter.";
     return;
   }
-  if (session.status !== "running") return;
-  session.elapsed = performance.now() - session.startedAt;
+  if (!["running", "guiding"].includes(session.status)) return;
+  session.resumeCue = session.status === "guiding";
+  if (!session.resumeCue) session.elapsed = performance.now() - session.startedAt;
   session.status = "paused";
   stopClock();
   renderStage();
@@ -572,7 +596,7 @@ function finishSession(completed) {
 }
 
 function returnHome(focus) {
-  if (["running", "paused"].includes(session?.status) && !window.confirm("Diese Einheit wirklich verlassen?")) return;
+  if (["running", "guiding", "paused"].includes(session?.status) && !window.confirm("Diese Einheit wirklich verlassen?")) return;
   stopClock();
   stopNarration();
   closeDemo();
@@ -607,7 +631,8 @@ $("symptom-btn").onclick = () => finishSession(false);
 $("leave-btn").onclick = () => returnHome(homeFocus);
 $("finish-btn").onclick = () => returnHome("home-title");
 $("next-part-btn").onclick = () => {
-  if (session.status === "running") advanceStage();
+  if (session.status === "guiding") finishCue();
+  else if (session.status === "running") advanceStage();
 };
 $("done-feedback").onchange = (event) => {
   const feedback = event.target.value;
@@ -648,9 +673,9 @@ $("demo-close").onclick = () => {
 };
 document.querySelector(`input[name="sound"][value="${sound}"]`).checked = true;
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && session?.status === "running") {
+  if (!document.hidden && ["running", "guiding"].includes(session?.status)) {
     tickSession();
-    if (session.status === "running") keepScreenOn();
+    if (["running", "guiding"].includes(session.status)) keepScreenOn();
   }
 });
 $("restart-btn").onclick = () => {

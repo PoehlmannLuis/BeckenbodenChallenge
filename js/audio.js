@@ -20,12 +20,13 @@ function playGong(cue) {
 }
 
 let voiceContext;
+let voiceReady;
 
 function unlockVoice() {
   const AudioContext = window.AudioContext || window.webkitAudioContext;
   if (!AudioContext) return;
   voiceContext ??= new AudioContext();
-  if (voiceContext.state !== "running") voiceContext.resume().catch(() => {});
+  voiceReady = voiceContext.resume().catch(() => {});
 }
 
 const cueFiles = new Map();
@@ -48,30 +49,42 @@ function prepareCues(names) {
 }
 
 function stopSpokenCue() {
-  if (spokenCue) {
-    spokenCue.stop();
-    spokenCue = null;
-  }
+  const active = spokenCue;
+  spokenCue = null;
+  active?.sources.forEach((source) => source.stop());
 }
 
-async function playSpokenCue(name, isCurrent, delay = 0.48) {
-  if (!name || !voiceContext) return;
-  try {
-    prepareCues([name]);
-    const file = await cueFiles.get(name);
-    if (!file || !isCurrent()) return;
-    const buffer = await voiceContext.decodeAudioData(file.slice(0));
-    if (!isCurrent()) return;
+async function playSpokenCue(names, onComplete) {
+  stopSpokenCue();
+  const cue = { sources: [] };
+  spokenCue = cue;
+  const complete = () => {
+    if (spokenCue !== cue) return;
     stopSpokenCue();
-    const source = voiceContext.createBufferSource();
-    source.buffer = buffer;
-    source.connect(voiceContext.destination);
-    source.onended = () => {
-      if (spokenCue === source) spokenCue = null;
-    };
-    spokenCue = source;
-    source.start(voiceContext.currentTime + delay);
+    onComplete?.();
+  };
+  try {
+    if (!voiceContext) return complete();
+    prepareCues(names);
+    await voiceReady;
+    if (spokenCue !== cue) return;
+    if (voiceContext.state !== "running") return complete();
+    const buffers = await Promise.all(names.map(async (name) => {
+      const file = await cueFiles.get(name);
+      return voiceContext.decodeAudioData(file.slice(0));
+    }));
+    if (spokenCue !== cue) return;
+    let start = voiceContext.currentTime + 0.48;
+    for (const buffer of buffers) {
+      const source = voiceContext.createBufferSource();
+      source.buffer = buffer;
+      source.connect(voiceContext.destination);
+      source.start(start);
+      cue.sources.push(source);
+      start += buffer.duration + 0.24;
+    }
+    cue.sources.at(-1).onended = complete;
   } catch {
-    // The gong and on-screen cue are still available.
+    complete();
   }
 }
