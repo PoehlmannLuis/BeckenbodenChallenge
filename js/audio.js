@@ -54,7 +54,7 @@ function stopSpokenCue() {
   active?.sources.forEach((source) => source.stop());
 }
 
-async function playSpokenCue(names, onComplete) {
+async function playSpokenCue(names, onComplete, delay = 0.24) {
   stopSpokenCue();
   const cue = { sources: [] };
   spokenCue = cue;
@@ -74,7 +74,7 @@ async function playSpokenCue(names, onComplete) {
       return voiceContext.decodeAudioData(file.slice(0));
     }));
     if (spokenCue !== cue) return;
-    let start = voiceContext.currentTime + 0.48;
+    let start = voiceContext.currentTime + delay;
     for (const buffer of buffers) {
       const source = voiceContext.createBufferSource();
       source.buffer = buffer;

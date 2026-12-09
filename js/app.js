@@ -491,7 +491,7 @@ function finishCue() {
   $("practice-status").textContent = "Jetzt beginnen.";
 }
 
-function guideStage() {
+function guideStage(delay) {
   clearInterval(tick);
   session.status = "guiding";
   renderStage();
@@ -499,21 +499,23 @@ function guideStage() {
   keepScreenOn();
   // Keep the session usable if playback never starts or the device suspends audio.
   cueDeadline = setTimeout(finishCue, 15000);
-  playSpokenCue(stageCues(currentStage()), finishCue);
+  playSpokenCue(stageCues(currentStage()), finishCue, delay);
 }
 
 function enterStage(gong) {
   signal(gong);
   const stage = currentStage();
+  // Let the gong decay before speaking the repetition count.
+  const delay = 1.65;
   if (sound === "voice" && stage.dose) {
-    guideStage();
+    guideStage(delay);
     return;
   }
   runStage();
   renderStage();
   $("practice-status").textContent = stageDescription(stage);
   const cues = stageCues(stage);
-  if (sound === "voice" && cues.length) playSpokenCue(cues);
+  if (sound === "voice" && cues.length) playSpokenCue(cues, undefined, delay);
 }
 
 function startSession() {
