@@ -47,7 +47,7 @@ const cues = {
   birdDog: "Streck beim Ausatmen einen Arm und das gegenüberliegende Bein. Halt das Becken ruhig.",
   wallSupport: "Leg den Unterarm an die Wand. Lehn dich sanft an und atme weiter.",
   sideSupport: "Ellenbogen unter die Schulter. Heb die Hüfte und stütz dich auf Unterarm und unterem Knie.",
-  heelSlide: "Schieb beim Ausatmen eine Ferse vor. Hol sie zurück, ohne das Becken zu bewegen.",
+  heelSlide: "Lass beim Ausatmen die Ferse über die Matte gleiten. Das Becken bleibt ruhig.",
   heelTap: "Heb die Beine mit gebeugten Knien an. Tipp beim Ausatmen mit einer Ferse zur Matte.",
   pulseSeat: "Spann beim Ausatmen kurz und sanft an. Löse danach vollständig.",
   pulseStand: "Spann kurz und sanft an. Lass wieder ganz los.",
